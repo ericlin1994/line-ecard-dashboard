@@ -187,7 +187,7 @@
    API 留空＝與本頁同源（本機測試用）。
    正式上線時填 Apps Script 網址，例如：
    const API = 'https://script.google.com/macros/s/AKfy.../exec';      */
-const API = 'https://script.google.com/macros/s/AKfycbz6-2txbuJk2l3xJCWM7KoemrFPM-rpZuxvcd2A8Jk126LTu5qhBZgup7dicVsA3649/exec';
+const API = 'https://ecard-ops-api.pages.dev';
 // uid 由中繼頁（?dash=1）放進 sessionStorage；取完立刻移除，不留在瀏覽器。
 // 讀不到就請使用者從 LINE 開啟，不預設任何 slug、不顯示示範資料。
 const UID = sessionStorage.getItem('ecard_uid') || '';
