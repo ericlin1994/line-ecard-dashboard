@@ -97,6 +97,14 @@
   }
   .sec-h .bar{width:3px;height:15px;background:var(--copper);border-radius:2px}
   .sec-h .lb{font-size:12.5px;font-weight:600;letter-spacing:.06em;color:#6B7789}
+  .sec-h{cursor:pointer;user-select:none;-webkit-user-select:none}
+  .sec-h .chev{margin-left:auto;font-size:12.5px;color:#6B7789}
+  .sec-b.closed{display:none}
+  .row.more{
+    justify-content:center;text-align:center;
+    font-size:12.5px;color:var(--muted);cursor:pointer;
+    border-top:1px solid var(--line);margin-top:-1px;
+  }
 
   /* ── 建議聯絡 ── */
   .alert{
@@ -434,6 +442,9 @@ function l3Editor(v, st, status){
   </div>`;
 }
 
+const L3_CAP = 5;
+let L3_ALL_TODO = false, L3_ALL_LIST = false;   // 只存記憶體
+
 function renderL3(d){
   const box = document.getElementById('l3');
   if (d){
@@ -446,11 +457,19 @@ function renderL3(d){
   const all = L3.visitors;
   const todo = all.filter(v => (l3State(v.key).status || 'new') !== 'contacted')
     .sort((a, b) => (b.count || 0) - (a.count || 0) || (b.last_ts || 0) - (a.last_ts || 0));
+  const rows = (arr, which) => {
+    const showAll = which === 'todo' ? L3_ALL_TODO : L3_ALL_LIST;
+    const shown = showAll ? arr : arr.slice(0, L3_CAP);
+    let h = shown.map(v => l3Row(v, L3.openKey === v.key)).join('');
+    if (arr.length > L3_CAP)
+      h += `<div class="row more" data-more="${which}">${showAll ? '收合 ▴' : '顯示全部 ' + arr.length + ' 位 ▾'}</div>`;
+    return h;
+  };
   document.getElementById('l3todo').innerHTML = todo.length
-    ? todo.map(v => l3Row(v, L3.openKey === v.key)).join('')
+    ? rows(todo, 'todo')
     : '<div class="row"><div class="tx"><div class="t">沒有待跟進的訪客</div><div class="s">做得很好 👍</div></div></div>';
   document.getElementById('l3list').innerHTML = all.length
-    ? all.slice().sort((a, b) => (b.last_ts || 0) - (a.last_ts || 0)).map(v => l3Row(v, L3.openKey === v.key)).join('')
+    ? rows(all.slice().sort((a, b) => (b.last_ts || 0) - (a.last_ts || 0)), 'list')
     : '<div class="row"><div class="tx"><div class="t">還沒有訪客名單</div></div></div>';
   document.getElementById('l3todoN').textContent = todo.length;
   document.getElementById('l3listN').textContent = all.length;
@@ -502,6 +521,13 @@ function l3Push(){
 document.addEventListener('click', function (e){
   if (!document.getElementById('l3')) return;
   if (e.target.closest('#l3pushBtn')){ l3Push(); return; }
+  const more = e.target.closest('#l3 .row.more[data-more]');
+  if (more){
+    if (more.getAttribute('data-more') === 'todo') L3_ALL_TODO = !L3_ALL_TODO;
+    else L3_ALL_LIST = !L3_ALL_LIST;
+    renderL3();
+    return;
+  }
   const chip = e.target.closest('#l3 .chip[data-tag]');
   if (chip){ chip.classList.toggle('on'); chip.classList.toggle('off'); return; }
   const act = e.target.closest('#l3 [data-act]');
@@ -532,6 +558,33 @@ document.addEventListener('click', function (e){
     renderL3();
   }
 });
+
+// 區塊收合：點 .sec-h 開關該 section 其餘內容；狀態存 localStorage（dash_sec_標題）
+(function initSections(){
+  const DEF_CLOSED = ['客戶名單', '最近的訪客', '最近動態'];
+  document.querySelectorAll('section').forEach(sec => {
+    const h = sec.querySelector(':scope > .sec-h');
+    if (!h) return;
+    const name = h.querySelector('.lb').textContent.replace(/（[^）]*）\s*$/, '').trim();
+    const key = 'dash_sec_' + name;
+    const body = document.createElement('div');
+    body.className = 'sec-b';
+    while (h.nextSibling) body.appendChild(h.nextSibling);
+    sec.appendChild(body);
+    const chev = document.createElement('span');
+    chev.className = 'chev';
+    h.appendChild(chev);
+    let stored = null;
+    try { stored = localStorage.getItem(key); } catch (e) {}
+    let open = stored === '1' ? true : stored === '0' ? false : !DEF_CLOSED.some(n => name.indexOf(n) === 0);
+    const apply = () => { body.classList.toggle('closed', !open); chev.textContent = open ? '▾' : '▸'; };
+    apply();
+    h.addEventListener('click', () => {
+      open = !open; apply();
+      try { localStorage.setItem(key, open ? '1' : '0'); } catch (e) {}
+    });
+  });
+})();
 
 function showMsg(title, sub){
   document.getElementById('wk').textContent = '–';
