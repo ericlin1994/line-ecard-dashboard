@@ -130,6 +130,31 @@
 
   .sub-note{font-size:11.5px;color:#9AA3B0;margin:9px 0 0;line-height:1.6}
 
+  /* ── L3：名單／標籤／待跟進／推播 ── */
+  .chip{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;
+    border-radius:999px;padding:2px 9px;margin:4px 5px 0 0;cursor:pointer;user-select:none}
+  .chip.auto{background:#EEF2F7;color:#4A5A72}
+  .chip.on{background:var(--copper);color:#fff}
+  .chip.off{background:#F1EEE7;color:#8A93A3}
+  .row2{display:flex;flex-wrap:wrap;margin-top:2px}
+  .status{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;vertical-align:1px}
+  .status.new{background:#FDEBD3;color:#8A5A1A}
+  .status.contacted{background:#DCEFE0;color:#2E6B3E}
+  .l3btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;
+    font-size:15px;font-weight:600;background:var(--navy);color:#fff;margin:0}
+  .l3btn:active{opacity:.85}
+  .l3btn[disabled]{opacity:.7}
+  .edit{margin:0 18px 14px;padding:12px 14px;background:#FAF8F3;border-radius:12px;
+    border:1px solid var(--line)}
+  .edit .lb{font-size:11.5px;color:#8A93A3;display:block;margin:10px 0 0}
+  .edit .lb:first-child{margin-top:0}
+  .edit input{width:100%;font-size:14px;padding:9px 10px;border:1px solid var(--line);
+    border-radius:9px;margin-top:5px;font-family:inherit}
+  .pillbtns{display:flex;gap:8px;margin-top:12px}
+  .pillbtns button{flex:1;border:0;border-radius:10px;padding:10px;font-size:13.5px;
+    font-weight:600;background:var(--navy);color:#fff}
+  .pillbtns button:active{opacity:.85}
+
   footer{
     text-align:center;font-size:11.5px;color:#9AA3B0;
     padding:28px 20px 8px;line-height:1.7;
@@ -151,6 +176,22 @@
     <p class="sub-note">上方「本週」為最近 7 天，下方兩格為累計。不重複來訪人數含未取得 LINE 身分的匿名裝置。</p>
     <p class="hero-sub" id="wksub">載入中…</p>
   </header>
+
+  <!-- L3：名單／標籤／待跟進／推播（僅 tier=L3 顯示；L2 客戶看不到） -->
+  <div id="l3" style="display:none">
+    <section>
+      <div class="sec-h"><i class="bar"></i><span class="lb">今天建議聯絡（<span id="l3todoN">0</span>）</span></div>
+      <div class="card" id="l3todo"></div>
+    </section>
+    <section>
+      <div class="sec-h"><i class="bar"></i><span class="lb">客戶名單（<span id="l3listN">0</span>）</span></div>
+      <div class="card" id="l3list"></div>
+    </section>
+    <section>
+      <button id="l3pushBtn" class="l3btn">把今天的待跟進名單推給我</button>
+      <p class="sub-note">按下後，這份名單會用 LINE 傳到你本人的「電子名片小幫手」。</p>
+    </section>
+  </div>
 
   <section>
     <div class="sec-h"><i class="bar"></i><span class="lb">他們看了什麼</span></div>
@@ -323,7 +364,166 @@ function render(d){
         <span class="w">有人${esc(NAMES[e.target] || e.target || '點了名片')}</span>
         <span class="when">${ago(e.ts)}</span></div>`).join('')
     : '<div class="ev"><span class="w" style="color:#7A8699">還沒有動態</span></div>';
+
+  renderL3(d);
 }
+
+/* ═══ L3：名單 / 標籤 / 待跟進 / 推播（僅 tier=L3 顯示）═══════════════ */
+let L3 = null;                                    // {slug, crm, visitors, openKey}
+const L3_TAGS = ['有興趣', '已報價', '待回覆', '高意願', '已成交', '暫緩'];
+
+function l3Av(v){
+  const pic = /^https:\/\//.test(v.pic || '') ? v.pic : '';
+  const nm = v.name || '';
+  const letter = Array.from(nm)[0] || '?';
+  let sum = 0; for (const ch of nm) sum += ch.codePointAt(0);
+  const h = [212, 28, 200, 35, 222, 18, 190, 40][sum % 8];
+  const inner = pic
+    ? `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=this.parentNode.dataset.l">`
+    : esc(letter);
+  return `<div class="av" data-l="${esc(letter)}" style="background:hsl(${h},38%,48%)">${inner}</div>`;
+}
+function l3Auto(v){
+  const t = v.targets || {}, out = [];
+  if ((t.map || 0) > 0) out.push('導航');
+  if ((t.ig || 0) > 0) out.push('作品');
+  if ((t.tel || 0) > 0) out.push('想聯絡');
+  if ((t.share || 0) > 0) out.push('分享');
+  if ((v.count || 0) >= 3) out.push('高意願');
+  else if ((v.count || 0) >= 2) out.push('回訪');
+  return out;
+}
+function l3Did(v){
+  const t = Object.assign({}, v.targets || {}); delete t.view;
+  return Object.keys(t).sort((a, b) => t[b] - t[a]).map(k => NAMES[k] || k).join('、');
+}
+function l3State(key){ return (L3 && L3.crm && L3.crm[key]) || {}; }
+
+function l3Row(v, open){
+  const st = l3State(v.key), status = st.status || 'new';
+  const auto = l3Auto(v).map(t => `<span class="chip auto">${esc(t)}</span>`).join('');
+  const man  = (st.tags || []).map(t => `<span class="chip on">${esc(t)}</span>`).join('');
+  let html = `
+    <div class="row vis l3row" data-key="${esc(v.key)}">
+      ${l3Av(v)}
+      <div class="tx">
+        <div class="t">${esc(v.name)} <span class="status ${status}">${status === 'contacted' ? '已聯絡' : '未聯絡'}</span></div>
+        <div class="s">${esc(l3Did(v) || '點過名片')}${st.note ? ' · ' + esc(st.note) : ''}</div>
+        <div class="row2">${auto}${man}</div>
+      </div>
+      <div class="rt">${ago(v.last_ts)}<b>看過 ${v.count || 1} 次</b></div>
+    </div>`;
+  if (open) html += l3Editor(v, st, status);
+  return html;
+}
+function l3Editor(v, st, status){
+  const tags = st.tags || [];
+  const chips = L3_TAGS.map(t =>
+    `<span class="chip ${tags.indexOf(t) >= 0 ? 'on' : 'off'}" data-tag="${esc(t)}">${esc(t)}</span>`).join('');
+  return `
+  <div class="edit" data-edit="${esc(v.key)}">
+    <span class="lb">標籤（點一下切換）</span>
+    <div class="row2">${chips}</div>
+    <span class="lb">備註</span>
+    <input data-note value="${esc(st.note || '')}" placeholder="例如：已約下週二看現場">
+    <div class="pillbtns">
+      <button data-act="save">儲存</button>
+      <button data-act="toggle" style="background:${status === 'contacted' ? '#F1EEE7' : '#DCEFE0'};color:${status === 'contacted' ? '#8A93A3' : '#2E6B3E'}">
+        ${status === 'contacted' ? '標記未聯絡' : '標記已聯絡'}</button>
+    </div>
+  </div>`;
+}
+
+function renderL3(d){
+  const box = document.getElementById('l3');
+  if (d){
+    if (d.tier !== 'L3'){ box.style.display = 'none'; L3 = null; return; }
+    box.style.display = '';
+    L3 = { slug: d.slug, crm: d.crm || {},
+           visitors: (d.visitor_list || []).filter(v => !v.anon && v.name), openKey: null };
+  }
+  if (!L3) return;
+  const all = L3.visitors;
+  const todo = all.filter(v => (l3State(v.key).status || 'new') !== 'contacted')
+    .sort((a, b) => (b.count || 0) - (a.count || 0) || (b.last_ts || 0) - (a.last_ts || 0));
+  document.getElementById('l3todo').innerHTML = todo.length
+    ? todo.map(v => l3Row(v, L3.openKey === v.key)).join('')
+    : '<div class="row"><div class="tx"><div class="t">沒有待跟進的訪客</div><div class="s">做得很好 👍</div></div></div>';
+  document.getElementById('l3list').innerHTML = all.length
+    ? all.slice().sort((a, b) => (b.last_ts || 0) - (a.last_ts || 0)).map(v => l3Row(v, L3.openKey === v.key)).join('')
+    : '<div class="row"><div class="tx"><div class="t">還沒有訪客名單</div></div></div>';
+  document.getElementById('l3todoN').textContent = todo.length;
+  document.getElementById('l3listN').textContent = all.length;
+}
+
+function l3Set(key, patch, done){
+  // 樂觀更新：API 走 Cloudflare 中繼，POST 是非同步轉送（回應固定 {ok:true}，不含結果）
+  L3.crm[key] = Object.assign({}, L3.crm[key] || {}, patch);
+  fetch(api(''), {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify({action: 'crm', uid: UID, slug: L3.slug, vkey: key, patch: patch})
+  }).then(r => r.json()).then(d => {
+    if (d && d.ok){ if (done) done(true); }
+    else if (done) done(false, d && d.error);
+  }).catch(() => { if (done) done(false, 'net'); });
+}
+
+function l3Push(){
+  const btn = document.getElementById('l3pushBtn');
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = '推播中…（最多等 20 秒）';
+  let tries = 0;
+  const go = () => {
+    tries++;
+    fetch(api(''), {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({action: 'push', uid: UID, slug: L3.slug})
+    }).then(r => r.json()).then(d => {
+      if (d && d.ok){ btn.textContent = '✅ 已送出，請查看你的 LINE'; setTimeout(() => { btn.disabled = false; btn.textContent = old; }, 4000); }
+      else if (d && d.error === 'push_disabled'){ btn.disabled = false; btn.textContent = '推播未啟用（請聯絡服務提供者）'; }
+      else if (tries < 3) setTimeout(go, 1500);
+      else { btn.disabled = false; btn.textContent = '連線不穩，請再試一次'; }
+    }).catch(() => {
+      if (tries < 3) setTimeout(go, 1500);
+      else { btn.disabled = false; btn.textContent = '連線不穩，請再試一次'; }
+    });
+  };
+  go();
+}
+
+// 事件代理：點列展開／收合、點標籤切換、儲存、切換聯絡狀態
+document.addEventListener('click', function (e){
+  if (!document.getElementById('l3')) return;
+  if (e.target.closest('#l3pushBtn')){ l3Push(); return; }
+  const chip = e.target.closest('#l3 .chip[data-tag]');
+  if (chip){ chip.classList.toggle('on'); chip.classList.toggle('off'); return; }
+  const act = e.target.closest('#l3 [data-act]');
+  if (act){
+    const key = act.closest('.edit').getAttribute('data-edit');
+    if (act.getAttribute('data-act') === 'toggle'){
+      const cur = (l3State(key).status || 'new');
+      l3Set(key, {status: cur === 'contacted' ? 'new' : 'contacted'}, ok => { if (ok) renderL3(); });
+    } else {
+      const edit = act.closest('.edit');
+      const tags = Array.from(edit.querySelectorAll('.chip[data-tag].on')).map(c => c.getAttribute('data-tag'));
+      const note = edit.querySelector('[data-note]').value;
+      act.disabled = true; act.textContent = '儲存中…';
+      l3Set(key, {tags: tags, note: note}, ok => {
+        act.disabled = false; act.textContent = '儲存';
+        if (ok){ L3.openKey = null; renderL3(); } else { act.textContent = '儲存失敗，再試'; }
+      });
+    }
+    return;
+  }
+  const row = e.target.closest('#l3 .l3row');
+  if (row){
+    const key = row.getAttribute('data-key');
+    L3.openKey = (L3.openKey === key) ? null : key;
+    renderL3();
+  }
+});
 
 function showMsg(title, sub){
   document.getElementById('wk').textContent = '–';
