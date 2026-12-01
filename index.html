@@ -400,7 +400,7 @@ function l3Did(v){
 function l3State(key){ return (L3 && L3.crm && L3.crm[key]) || {}; }
 
 function l3Row(v, open){
-  const st = l3State(v.key), status = st.status || 'new';
+  const st = l3State(v.key), status = (st.status === 'contacted') ? 'contacted' : 'new';
   const auto = l3Auto(v).map(t => `<span class="chip auto">${esc(t)}</span>`).join('');
   const man  = (st.tags || []).map(t => `<span class="chip on">${esc(t)}</span>`).join('');
   let html = `
@@ -476,13 +476,18 @@ function l3Push(){
   let tries = 0;
   const go = () => {
     tries++;
-    fetch(api(''), {
-      method: 'POST',
-      headers: {'Content-Type': 'text/plain;charset=utf-8'},
-      body: JSON.stringify({action: 'push', uid: UID, slug: L3.slug})
-    }).then(r => r.json()).then(d => {
-      if (d && d.ok){ btn.textContent = '✅ 已送出，請查看你的 LINE'; setTimeout(() => { btn.disabled = false; btn.textContent = old; }, 4000); }
-      else if (d && d.error === 'push_disabled'){ btn.disabled = false; btn.textContent = '推播未啟用（請聯絡服務提供者）'; }
+    // 中繼的 POST 不回真實結果，改走 GET（中繼會轉回上游 body）
+    fetch(api('?pushme=' + encodeURIComponent(UID) + '&slug=' + encodeURIComponent(L3.slug))).then(r => r.json()).then(d => {
+      if (d && d.pushed === true){ btn.textContent = '✅ 已送出，請查看你的 LINE'; setTimeout(() => { btn.disabled = false; btn.textContent = old; }, 4000); }
+      else if (d && d.ok){
+        const MSG = {
+          push_disabled: '推播未啟用（請聯絡服務提供者）',
+          rate_limited: '今天推播次數已達上限，明天再試',
+          forbidden: '看板未綁定，請重新開啟',
+          no_target: '找不到你的 LINE，請重新開啟看板一次'
+        };
+        btn.disabled = false; btn.textContent = MSG[d.error] || '連線不穩，請再試一次';
+      }
       else if (tries < 3) setTimeout(go, 1500);
       else { btn.disabled = false; btn.textContent = '連線不穩，請再試一次'; }
     }).catch(() => {
@@ -503,8 +508,11 @@ document.addEventListener('click', function (e){
   if (act){
     const key = act.closest('.edit').getAttribute('data-edit');
     if (act.getAttribute('data-act') === 'toggle'){
-      const cur = (l3State(key).status || 'new');
-      l3Set(key, {status: cur === 'contacted' ? 'new' : 'contacted'}, ok => { if (ok) renderL3(); });
+      const cur = (l3State(key).status === 'contacted') ? 'contacted' : 'new';
+      const edit = act.closest('.edit');   // 連同尚未儲存的標籤／備註一起送，避免被丟掉
+      const tags = Array.from(edit.querySelectorAll('.chip[data-tag].on')).map(c => c.getAttribute('data-tag'));
+      const note = edit.querySelector('[data-note]').value;
+      l3Set(key, {status: cur === 'contacted' ? 'new' : 'contacted', tags: tags, note: note}, ok => { if (ok) renderL3(); });
     } else {
       const edit = act.closest('.edit');
       const tags = Array.from(edit.querySelectorAll('.chip[data-tag].on')).map(c => c.getAttribute('data-tag'));
