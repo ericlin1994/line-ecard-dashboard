@@ -193,6 +193,11 @@
   <!-- L3：名單／標籤／待跟進／推播（僅 tier=L3 顯示；L2 客戶看不到） -->
   <div id="l3" style="display:none">
     <section>
+      <div class="sec-h"><i class="bar"></i><span class="lb">名片成效</span></div>
+      <div class="card" id="l3report"></div>
+      <button id="l3reportBtn" class="l3btn">推送本月成效給我</button>
+    </section>
+    <section>
       <div class="sec-h"><i class="bar"></i><span class="lb">今天建議聯絡（<span id="l3todoN">0</span>）</span></div>
       <div class="card" id="l3todo"></div>
     </section>
@@ -484,12 +489,34 @@ function l3Editor(v, st, status){
     <div class="row2">${chips}</div>
     <span class="lb">備註</span>
     <input data-note value="${esc(st.note || '')}" placeholder="例如：已約下週二看現場">
+    <div data-amt-box style="display:${tags.indexOf('已成交') >= 0 ? '' : 'none'}">
+      <span class="lb">成交金額 NT$</span>
+      <input data-amount inputmode="numeric" value="${st.amount ? esc(st.amount) : ''}" placeholder="例如：48000">
+    </div>
     <div class="pillbtns">
       <button data-act="save">儲存</button>
       <button data-act="toggle" style="background:${status === 'contacted' ? '#F1EEE7' : '#DCEFE0'};color:${status === 'contacted' ? '#8A93A3' : '#2E6B3E'}">
         ${status === 'contacted' ? '標記未聯絡' : '標記已聯絡'}</button>
     </div>
   </div>`;
+}
+
+/* 成效區塊：d.report（本月）／d.report_prev（上月）切換 */
+let L3_RPT = 'cur';
+function renderReport(){
+  const el = document.getElementById('l3report');
+  const r = L3 && (L3_RPT === 'cur' ? L3.report : L3.report_prev);
+  const tab = (k, t) => `<span class="chip ${L3_RPT === k ? 'on' : 'off'}" data-rpt="${k}">${t}</span>`;
+  let body = '<div class="row"><div class="tx"><div class="s">暫無資料</div></div></div>';
+  if (r && r.ok){
+    const money = Number(r.amount || 0).toLocaleString('en-US');
+    const line = (t, v) => `<div class="row"><div class="tx"><div class="t">${t}</div></div><div class="rt"><b>${v}</b></div></div>`;
+    body = line('名片訪客', r.visitors + ' 位') + line('詢問', r.leads + ' 筆')
+         + line('成交', r.deals + ' 筆')
+         + (Number(r.amount) > 0 ? line('帶來業績', 'NT$' + money) : '')
+         + line('詢問→成交', r.conv + '%');
+  }
+  el.innerHTML = `<div class="row2" style="padding:10px 14px 0">${tab('cur', '本月')}${tab('prev', '上月')}</div>` + body;
 }
 
 const L3_CAP = 5;
@@ -500,10 +527,11 @@ function renderL3(d){
   if (d){
     if (d.tier !== 'L3'){ box.style.display = 'none'; L3 = null; return; }
     box.style.display = '';
-    L3 = { slug: d.slug, crm: d.crm || {},
+    L3 = { slug: d.slug, crm: d.crm || {}, report: d.report, report_prev: d.report_prev,
            visitors: (d.visitor_list || []).filter(v => !v.anon && v.name), openKey: null };
   }
   if (!L3) return;
+  renderReport();
   const all = L3.visitors;
   const todo = all.filter(v => (l3State(v.key).status || 'new') !== 'contacted')
     .sort((a, b) => (b.count || 0) - (a.count || 0) || (b.last_ts || 0) - (a.last_ts || 0));
@@ -538,15 +566,22 @@ function l3Set(key, patch, done){
   }).catch(() => { if (done) done(false, 'net'); });
 }
 
-function l3Push(){
-  const btn = document.getElementById('l3pushBtn');
+function l3Amount(edit){
+  const on = edit.querySelector('.chip[data-tag="已成交"].on');
+  const v = edit.querySelector('[data-amount]').value.replace(/[^\d]/g, '');
+  return (on && v) ? Number(v) : '';
+}
+
+function l3Push(kind, btnId){
+  const btn = document.getElementById(btnId || 'l3pushBtn');
   const old = btn.textContent;
+  const q = kind ? '&kind=' + kind : '';
   btn.disabled = true; btn.textContent = '推播中…（最多等 20 秒）';
   let tries = 0;
   const go = () => {
     tries++;
     // 中繼的 POST 不回真實結果，改走 GET（中繼會轉回上游 body）
-    fetch(api('?pushme=' + encodeURIComponent(UID) + '&slug=' + encodeURIComponent(L3.slug))).then(r => r.json()).then(d => {
+    fetch(api('?pushme=' + encodeURIComponent(UID) + '&slug=' + encodeURIComponent(L3.slug) + q)).then(r => r.json()).then(d => {
       if (d && d.pushed === true){ btn.textContent = '✅ 已送出，請查看你的 LINE'; setTimeout(() => { btn.disabled = false; btn.textContent = old; }, 4000); }
       else if (d && d.ok){
         const MSG = {
@@ -571,6 +606,9 @@ function l3Push(){
 document.addEventListener('click', function (e){
   if (!document.getElementById('l3')) return;
   if (e.target.closest('#l3pushBtn')){ l3Push(); return; }
+  if (e.target.closest('#l3reportBtn')){ l3Push('report', 'l3reportBtn'); return; }
+  const rpt = e.target.closest('#l3report [data-rpt]');
+  if (rpt){ L3_RPT = rpt.getAttribute('data-rpt'); renderReport(); return; }
   const more = e.target.closest('#l3 .row.more[data-more]');
   if (more){
     if (more.getAttribute('data-more') === 'todo') L3_ALL_TODO = !L3_ALL_TODO;
@@ -579,7 +617,14 @@ document.addEventListener('click', function (e){
     return;
   }
   const chip = e.target.closest('#l3 .chip[data-tag]');
-  if (chip){ chip.classList.toggle('on'); chip.classList.toggle('off'); return; }
+  if (chip){
+    chip.classList.toggle('on'); chip.classList.toggle('off');
+    if (chip.getAttribute('data-tag') === '已成交'){
+      const box = chip.closest('.edit').querySelector('[data-amt-box]');
+      if (box) box.style.display = chip.classList.contains('on') ? '' : 'none';
+    }
+    return;
+  }
   const act = e.target.closest('#l3 [data-act]');
   if (act){
     const key = act.closest('.edit').getAttribute('data-edit');
@@ -588,13 +633,13 @@ document.addEventListener('click', function (e){
       const edit = act.closest('.edit');   // 連同尚未儲存的標籤／備註一起送，避免被丟掉
       const tags = Array.from(edit.querySelectorAll('.chip[data-tag].on')).map(c => c.getAttribute('data-tag'));
       const note = edit.querySelector('[data-note]').value;
-      l3Set(key, {status: cur === 'contacted' ? 'new' : 'contacted', tags: tags, note: note}, ok => { if (ok) renderL3(); });
+      l3Set(key, {status: cur === 'contacted' ? 'new' : 'contacted', tags: tags, note: note, amount: l3Amount(edit)},ok => { if (ok) renderL3(); });
     } else {
       const edit = act.closest('.edit');
       const tags = Array.from(edit.querySelectorAll('.chip[data-tag].on')).map(c => c.getAttribute('data-tag'));
       const note = edit.querySelector('[data-note]').value;
       act.disabled = true; act.textContent = '儲存中…';
-      l3Set(key, {tags: tags, note: note}, ok => {
+      l3Set(key, {tags: tags, note: note, amount: l3Amount(edit)}, ok => {
         act.disabled = false; act.textContent = '儲存';
         if (ok){ L3.openKey = null; renderL3(); } else { act.textContent = '儲存失敗，再試'; }
       });
