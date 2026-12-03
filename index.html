@@ -33,14 +33,11 @@
   .lead{margin:0;font-size:13px;color:#C9D2DE}
 
   /* 主數字 */
-  .hero-num{
-    display:flex;align-items:baseline;gap:8px;margin:22px 0 2px;
+  .hero-line{margin:18px 0 2px;font-size:15px;color:#C9D2DE}
+  .hero-line b{
+    font-size:20px;font-weight:700;color:var(--copper-l);
+    font-variant-numeric:tabular-nums;margin:0 2px;
   }
-  .hero-num b{
-    font-size:52px;line-height:1;font-weight:700;color:var(--copper-l);
-    font-variant-numeric:tabular-nums;
-  }
-  .hero-num span{font-size:14px;color:#C9D2DE}
   .hero-sub{font-size:12.5px;color:var(--muted);margin:0}
   .sub-stats{display:flex;gap:10px;margin:14px 0 10px}
   .sub-stat{
@@ -87,7 +84,7 @@
   .vis .av img{width:100%;height:100%;object-fit:cover;display:block}
   .vis .tx .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .vis .tx .s{line-height:1.4}
-  .vis .rt{text-align:right;flex:0 0 auto;font-size:12px;color:var(--muted);white-space:nowrap}
+  .vis .rt{text-align:right;flex:0 0 auto;font-size:12px;color:#5F6B7D;white-space:nowrap}
   .vis .rt b{display:block;font-weight:500;color:var(--navy);margin-top:2px}
 
   /* ── 標題條 ── */
@@ -134,16 +131,22 @@
   .ev:last-child{border-bottom:0}
   .ev .dot{width:7px;height:7px;border-radius:50%;background:var(--copper);flex:0 0 7px}
   .ev .w{flex:1;font-size:13.5px}
-  .ev .when{font-size:12px;color:var(--muted);white-space:nowrap}
+  .ev .when{font-size:12px;color:#5F6B7D;white-space:nowrap}
 
-  .sub-note{font-size:11.5px;color:#9AA3B0;margin:9px 0 0;line-height:1.6}
+  .sub-note{font-size:11.5px;color:#5F6B7D;margin:9px 0 0;line-height:1.6}
+  header .sub-note{color:#9AA3B0}   /* 深底上的原色（對比已足） */
 
   /* ── L3：名單／標籤／待跟進／推播 ── */
   .chip{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;
     border-radius:999px;padding:2px 9px;margin:4px 5px 0 0;cursor:pointer;user-select:none}
   .chip.auto{background:#EEF2F7;color:#4A5A72}
   .chip.on{background:var(--copper);color:#fff}
-  .chip.off{background:#F1EEE7;color:#8A93A3}
+  .chip.off{background:#F1EEE7;color:#6B7789}
+  .l3-sub{font-size:12.5px;color:#5F6B7D;line-height:1.5;margin:0 2px 10px}
+  .l3-primary{margin-top:14px;background:var(--copper)}
+  .l3-link{display:block;margin:8px 0 0 auto;padding:8px 4px;border:0;background:none;
+    font-size:13px;font-weight:600;color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+  .l3-link[disabled]{opacity:.7}
   .row2{display:flex;flex-wrap:wrap;margin-top:2px}
   .status{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;vertical-align:1px}
   .status.new{background:#FDEBD3;color:#8A5A1A}
@@ -154,7 +157,7 @@
   .l3btn[disabled]{opacity:.7}
   .edit{margin:0 18px 14px;padding:12px 14px;background:#FAF8F3;border-radius:12px;
     border:1px solid var(--line)}
-  .edit .lb{font-size:11.5px;color:#8A93A3;display:block;margin:10px 0 0}
+  .edit .lb{font-size:11.5px;color:#5F6B7D;display:block;margin:10px 0 0}
   .edit .lb:first-child{margin-top:0}
   .edit input{width:100%;font-size:14px;padding:9px 10px;border:1px solid var(--line);
     border-radius:9px;margin-top:5px;font-family:inherit}
@@ -173,19 +176,18 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="who" id="who">名片成效</div>
     <h1>誰對你有興趣</h1>
     <p class="lead">有人點你的名片，這裡就會多一筆。你不用打字。</p>
-    <div class="hero-num"><b id="wk">–</b><span>個人本週點過你的名片</span></div>
+    <p class="hero-line" id="heroLine">本週有 <b id="wk">0</b> 個人點過你的名片</p>
     <div class="sub-stats">
-      <div class="sub-stat"><b id="views">–</b><span>名片頁被開啟筆數</span></div>
-      <div class="sub-stat"><b id="pv">–</b><span>累計不重複來訪人數</span></div>
+      <div class="sub-stat"><b id="views">0</b><span>名片頁被開啟筆數</span></div>
+      <div class="sub-stat"><b id="pv">0</b><span>累計不重複來訪人數</span></div>
     </div>
     <p class="sub-note">上方「本週」為最近 7 天，下方兩格為累計。不重複來訪人數含未取得 LINE 身分的匿名裝置。</p>
     <p class="hero-sub" id="wksub">載入中…</p>
   </header>
 
-  <section>
+  <section id="subSec" style="display:none">
     <div class="sec-h"><i class="bar"></i><span class="lb">訂閱</span></div>
     <div class="card" id="subCard"></div>
   </section>
@@ -193,21 +195,22 @@
   <!-- L3：名單／標籤／待跟進／推播（僅 tier=L3 顯示；L2 客戶看不到） -->
   <div id="l3" style="display:none">
     <section>
-      <div class="sec-h"><i class="bar"></i><span class="lb">名片成效</span></div>
-      <div class="card" id="l3report"></div>
-      <button id="l3reportBtn" class="l3btn">推送本月成效給我</button>
-    </section>
-    <section>
       <div class="sec-h"><i class="bar"></i><span class="lb">今天建議聯絡（<span id="l3todoN">0</span>）</span></div>
+      <p class="l3-sub">依意圖排序，點一下可標籤／備註／排跟進</p>
       <div class="card" id="l3todo"></div>
+      <button id="l3pushBtn" class="l3btn l3-primary">把今天要聯絡的名單推給我</button>
+      <p class="sub-note">按下後，這份名單會用 LINE 傳到你本人的「電子名片小幫手」。</p>
     </section>
     <section>
       <div class="sec-h"><i class="bar"></i><span class="lb">客戶名單（<span id="l3listN">0</span>）</span></div>
+      <p class="l3-sub">所有來過的人</p>
       <div class="card" id="l3list"></div>
     </section>
     <section>
-      <button id="l3pushBtn" class="l3btn">把今天的待跟進名單推給我</button>
-      <p class="sub-note">按下後，這份名單會用 LINE 傳到你本人的「電子名片小幫手」。</p>
+      <div class="sec-h"><i class="bar"></i><span class="lb">名片成效</span></div>
+      <p class="l3-sub">本月名片為你帶來多少詢問與成交</p>
+      <div class="card" id="l3report"></div>
+      <button id="l3reportBtn" class="l3-link">推送本月成效給我</button>
     </section>
   </div>
 
@@ -285,10 +288,8 @@ function ymd(ts){
 function renderSub(d){
   const box = document.getElementById('subCard');
   const s = d.sub;
-  if (!s){
-    box.innerHTML = '<div class="row"><div class="tx"><div class="t">未訂閱（L3 未開通）</div></div></div>';
-    return;
-  }
+  document.getElementById('subSec').style.display = s ? '' : 'none';
+  if (!s){ box.innerHTML = ''; return; }
   const next = (s.status === 'active' && s.paid_until) ? '<div class="s">下次扣款：' + ymd(s.paid_until) + '</div>' : '';
   const canCancel = s.status === 'active' || s.status === 'failed';
   box.innerHTML = `
@@ -296,7 +297,7 @@ function renderSub(d){
       <div class="tx"><div class="t">${esc(s.plan || 'L3')} 月費 NT$${esc(s.amount)}／月</div>
         <div class="s">狀態：${esc(SUB_STATUS[s.status] || s.status)}</div>${next}
         <div class="s">已成功扣款 ${esc(s.charged_count || 0)} 次</div></div></div>` +
-    (canCancel ? '<div class="row"><button id="subCancelBtn" class="l3btn" style="background:#fff;color:#B3261E;border:1px solid #B3261E">取消訂閱</button></div>' : '');
+    (canCancel ? '<div class="row" style="justify-content:flex-end"><button id="subCancelBtn" class="l3-link" style="margin:0;color:#B3261E;font-weight:500">取消訂閱</button></div>' : '');
 }
 
 function cancelSub(){
@@ -337,8 +338,8 @@ function render(d){
   if (d.slug){
     fetch(api('?pub=' + encodeURIComponent(d.slug))).then(r => r.json()).then(p => {
       if (p && p.ok){
-        document.getElementById('views').textContent = p.views;
-        document.getElementById('pv').textContent = p.visitors;
+        document.getElementById('views').textContent = p.views || 0;
+        document.getElementById('pv').textContent = p.visitors || 0;
       }
     }).catch(() => {});
   }
@@ -464,7 +465,6 @@ function l3State(key){ return (L3 && L3.crm && L3.crm[key]) || {}; }
 
 function l3Row(v, open){
   const st = l3State(v.key), status = (st.status === 'contacted') ? 'contacted' : 'new';
-  const auto = l3Auto(v).map(t => `<span class="chip auto">${esc(t)}</span>`).join('');
   const man  = (st.tags || []).map(t => `<span class="chip on">${esc(t)}</span>`).join('');
   let html = `
     <div class="row vis l3row" data-key="${esc(v.key)}">
@@ -472,7 +472,7 @@ function l3Row(v, open){
       <div class="tx">
         <div class="t">${esc(v.name)} <span class="status ${status}">${status === 'contacted' ? '已聯絡' : '未聯絡'}</span></div>
         <div class="s">${esc(l3Did(v) || '點過名片')}${st.note ? ' · ' + esc(st.note) : ''}</div>
-        <div class="row2">${auto}${man}</div>
+        <div class="row2">${man}</div>
       </div>
       <div class="rt">${ago(v.last_ts)}<b>看過 ${v.count || 1} 次</b></div>
     </div>`;
@@ -514,7 +514,7 @@ function renderReport(){
     body = line('名片訪客', r.visitors + ' 位') + line('詢問', r.leads + ' 筆')
          + line('成交', r.deals + ' 筆')
          + (Number(r.amount) > 0 ? line('帶來業績', 'NT$' + money) : '')
-         + line('詢問→成交', r.conv + '%');
+         + line('成交率',r.conv + '%');
   }
   el.innerHTML = `<div class="row2" style="padding:10px 14px 0">${tab('cur', '本月')}${tab('prev', '上月')}</div>` + body;
 }
@@ -656,7 +656,7 @@ document.addEventListener('click', function (e){
 
 // 區塊收合：點 .sec-h 開關該 section 其餘內容；狀態存 localStorage（dash_sec_標題）
 (function initSections(){
-  const DEF_CLOSED = ['客戶名單', '最近的訪客', '最近動態'];
+  const DEF_CLOSED = ['最近的訪客', '最近動態'];
   document.querySelectorAll('section').forEach(sec => {
     const h = sec.querySelector(':scope > .sec-h');
     if (!h) return;
@@ -682,7 +682,7 @@ document.addEventListener('click', function (e){
 })();
 
 function showMsg(title, sub){
-  document.getElementById('wk').textContent = '–';
+  document.getElementById('heroLine').style.display = 'none';
   document.getElementById('wksub').textContent = title;
   document.getElementById('clicks').innerHTML =
     '<div class="row"><div class="tx"><div class="t">' + esc(title) + '</div>' +
