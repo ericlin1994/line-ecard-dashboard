@@ -185,6 +185,11 @@
     <p class="hero-sub" id="wksub">載入中…</p>
   </header>
 
+  <section>
+    <div class="sec-h"><i class="bar"></i><span class="lb">訂閱</span></div>
+    <div class="card" id="subCard"></div>
+  </section>
+
   <!-- L3：名單／標籤／待跟進／推播（僅 tier=L3 顯示；L2 客戶看不到） -->
   <div id="l3" style="display:none">
     <section>
@@ -266,7 +271,52 @@ function ago(ts){
   return Math.floor(d/86400e3) + ' 天前';
 }
 
+const SUB_STATUS = { active:'訂閱中', failed:'扣款失敗', cancelled:'已取消', pending:'待開通' };
+function ymd(ts){
+  const t = new Date(Number(ts) + 8 * 3600e3);   // 台灣時區
+  return t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0') + '-' + String(t.getUTCDate()).padStart(2, '0');
+}
+// 只讀 ?dash= 的 d.sub，不另外打 API
+function renderSub(d){
+  const box = document.getElementById('subCard');
+  const s = d.sub;
+  if (!s){
+    box.innerHTML = '<div class="row"><div class="tx"><div class="t">未訂閱（L3 未開通）</div></div></div>';
+    return;
+  }
+  const next = (s.status === 'active' && s.paid_until) ? '<div class="s">下次扣款：' + ymd(s.paid_until) + '</div>' : '';
+  const canCancel = s.status === 'active' || s.status === 'failed';
+  box.innerHTML = `
+    <div class="row"><div class="ic">💳</div>
+      <div class="tx"><div class="t">${esc(s.plan || 'L3')} 月費 NT$${esc(s.amount)}／月</div>
+        <div class="s">狀態：${esc(SUB_STATUS[s.status] || s.status)}</div>${next}
+        <div class="s">已成功扣款 ${esc(s.charged_count || 0)} 次</div></div></div>` +
+    (canCancel ? '<div class="row"><button id="subCancelBtn" class="l3btn" style="background:#fff;color:#B3261E;border:1px solid #B3261E">取消訂閱</button></div>' : '');
+}
+
+function cancelSub(){
+  if (!d_slug) return;
+  if (!confirm('確定要取消訂閱嗎？取消後將不再扣款，L3 功能會停用。')) return;
+  if (!confirm('再確認一次：真的要取消 L3 月費訂閱？')) return;
+  const btn = document.getElementById('subCancelBtn');
+  btn.disabled = true; btn.textContent = '取消中…';
+  fetch(api('/pay/cancel'), {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify({slug: d_slug, uid: UID})
+  }).then(r => r.json()).then(r => {
+    if (r && r.ok) return load();
+    btn.disabled = false; btn.textContent = '取消失敗，請稍後再試';
+  }).catch(() => { btn.disabled = false; btn.textContent = '連線不穩，請再試一次'; });
+}
+let d_slug = '';
+document.addEventListener('click', function (e){
+  if (e.target.closest('#subCancelBtn')) cancelSub();
+});
+
 function render(d){
+  d_slug = d.slug || '';
+  renderSub(d);
   const clicks = d.clicks || {};
   // 新後端回 d.views；舊後端沒有這個欄位，view 事件會落在 clicks.view
   const viewCount = (typeof d.views === 'number') ? d.views : (clicks.view || 0);
