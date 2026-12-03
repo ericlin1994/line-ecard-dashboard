@@ -208,9 +208,9 @@
     </section>
     <section>
       <div class="sec-h"><i class="bar"></i><span class="lb">名片成效</span></div>
-      <p class="l3-sub">本月名片為你帶來多少詢問與成交</p>
+      <p class="l3-sub">名片為你帶來多少詢問與成交</p>
       <div class="card" id="l3report"></div>
-      <button id="l3reportBtn" class="l3-link">推送本月成效給我</button>
+      <button id="l3reportBtn" class="l3-link">推送這份成效給我</button>
     </section>
   </div>
 
@@ -575,7 +575,11 @@ function l3Amount(edit){
 function l3Push(kind, btnId){
   const btn = document.getElementById(btnId || 'l3pushBtn');
   const old = btn.textContent;
-  const q = kind ? '&kind=' + kind : '';
+  let q = kind ? '&kind=' + kind : '';
+  if (kind === 'report'){
+    const r = L3_RPT === 'cur' ? L3.report : L3.report_prev;
+    if (r && /^\d{4}-\d{2}$/.test(r.month || '')) q += '&month=' + r.month;
+  }
   btn.disabled = true; btn.textContent = '推播中…（最多等 20 秒）';
   let tries = 0;
   const go = () => {
