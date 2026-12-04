@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>經銷看板</title>
+<style>
+  :root{
+    --navy:#253043; --navy-d:#1E2838; --navy-3:#33415C;
+    --copper:#C4835A; --copper-l:#DFA77C;
+    --beige:#F5F1E8; --white:#fff; --muted:#A0AAB8;
+    --line:#E4DED1; --ink:#253043;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--beige); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",
+                "PingFang TC","Microsoft JhengHei",sans-serif;
+    font-size:15px; line-height:1.6; padding-bottom:40px;
+  }
+  .wrap{max-width:480px;margin:0 auto}
+
+  header{background:var(--navy);color:#fff;padding:26px 22px 30px;border-radius:0 0 26px 26px}
+  .who{font-size:12.5px;color:var(--muted);letter-spacing:.04em}
+  .who b{color:var(--copper-l);font-weight:600}
+  h1{margin:12px 0 4px;font-size:19px;font-weight:600;letter-spacing:.01em}
+  .hero-line{margin:18px 0 2px;font-size:15px;color:#C9D2DE}
+  .hero-num{font-size:38px;line-height:1.2;font-weight:700;color:var(--copper-l);
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .hero-num small{font-size:16px;font-weight:600;margin-right:4px}
+  .sub-stats{display:flex;gap:10px;margin:14px 0 4px}
+  .sub-stat{flex:1;display:flex;align-items:baseline;gap:7px;background:var(--navy-3);
+    border-radius:14px;padding:10px 14px}
+  .sub-stat b{font-size:24px;line-height:1;font-weight:700;color:var(--copper-l);font-variant-numeric:tabular-nums}
+  .sub-stat span{font-size:12.5px;color:#C9D2DE}
+
+  section{padding:0 16px;margin-top:18px}
+  .card{background:#fff;border-radius:18px;padding:4px 0;
+    box-shadow:0 1px 2px rgba(37,48,67,.06),0 6px 18px rgba(37,48,67,.05)}
+  .sec-h{display:flex;align-items:center;gap:9px;margin:26px 0 9px;padding:0 2px}
+  .sec-h .bar{width:3px;height:15px;background:var(--copper);border-radius:2px}
+  .sec-h .lb{font-size:12.5px;font-weight:600;letter-spacing:.06em;color:#6B7789}
+
+  .tri{display:flex;gap:10px}
+  .tri .c{flex:1;background:#fff;border-radius:18px;padding:14px 8px;text-align:center;
+    box-shadow:0 1px 2px rgba(37,48,67,.06),0 6px 18px rgba(37,48,67,.05)}
+  .tri .c .n{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy)}
+  .tri .c .n small{font-size:11.5px;font-weight:500;color:var(--muted);margin-right:1px}
+  .tri .c .l{font-size:12.5px;color:#7A8699;margin-top:2px}
+  .tri .c.void .n{color:#8A93A1}
+
+  .link{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .link code{flex:1;min-width:0;font-size:12.5px;color:var(--navy);background:#FAF8F3;
+    border:1px solid var(--line);border-radius:10px;padding:10px;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;font-family:inherit}
+  .copy{flex:0 0 auto;border:0;border-radius:12px;padding:11px 16px;font-size:14px;
+    font-weight:600;background:var(--copper);color:#fff;font-family:inherit}
+  .copy:active{opacity:.85}
+
+  .ev{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}
+  .ev:last-child{border-bottom:0}
+  .ev .dot{width:7px;height:7px;border-radius:50%;background:var(--copper);flex:0 0 7px}
+  .ev .dot.void{background:#B9C0CB}
+  .ev .tx{flex:1;min-width:0}
+  .ev .t{font-size:14px;font-weight:600}
+  .ev .s{font-size:12px;color:#7A8699}
+  .ev .rt{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--navy);font-size:15px}
+  .ev .rt.void{color:#9AA3B0}
+  .ev .rt.void .amt{text-decoration:line-through}
+  .ev .rt em{display:block;font-style:normal;font-weight:500;font-size:11px;color:#7A8699;text-decoration:none}
+
+  .empty{background:#fff;border-radius:18px;padding:34px 22px;text-align:center;
+    box-shadow:0 1px 2px rgba(37,48,67,.06),0 6px 18px rgba(37,48,67,.05)}
+  .empty .e{font-size:30px;margin-bottom:10px}
+  .empty .t{font-size:15px;font-weight:600;margin:0 0 5px}
+  .empty .s{font-size:13px;color:#7A8699;margin:0}
+  .msg{padding:60px 16px 0}
+  .skel{color:transparent;background:#3A4863;border-radius:6px}
+  footer{text-align:center;font-size:11.5px;color:#9AA3B0;padding:28px 20px 8px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <div class="who" id="who">經銷夥伴</div>
+    <h1 id="title">經銷看板</h1>
+    <p class="hero-line">本月獎金</p>
+    <div class="hero-num skel" id="hero">NT$ 00,000</div>
+    <div class="sub-stats">
+      <div class="sub-stat"><b id="mCount">0</b><span>本月賣出（張）</span></div>
+      <div class="sub-stat"><b id="tCount">0</b><span>累計賣出（張）</span></div>
+    </div>
+  </header>
+  <div id="body"></div>
+  <footer>數字約每次開啟時更新。有疑問請直接聯絡我們。</footer>
+</div>
+
+<script>
+(function () {
+  var API = 'https://ecard-ops-api.pages.dev';
+  var PAY = 'https://cardtaiwan.com/pay?ref=';
+  var q = new URLSearchParams(location.search);
+  var ref = (q.get('ref') || '').trim().toUpperCase();
+  var $ = function (id) { return document.getElementById(id); };
+  var money = function (n) { return (Number(n) || 0).toLocaleString('en-US'); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var STATUS = { earned: '待撥', paid: '已撥', void: '已回沖', none: '—' };
+
+  function fail(emoji, t, s) {
+    $('hero').className = 'hero-num'; $('hero').textContent = '—';
+    $('body').innerHTML = '<section class="msg"><div class="empty"><div class="e">' + emoji +
+      '</div><p class="t">' + esc(t) + '</p><p class="s">' + esc(s) + '</p></div></section>';
+  }
+
+  function render(d) {
+    var link = PAY + d.ref_code;
+    $('who').innerHTML = '推薦碼 <b>' + esc(d.ref_code) + '</b>';
+    $('title').textContent = d.name + ' 的經銷看板';
+    document.title = d.name + ' 的經銷看板';
+    $('hero').className = 'hero-num';
+    $('hero').innerHTML = '<small>NT$</small>' + money(d.this_month.commission);
+    $('mCount').textContent = d.this_month.count;
+    $('tCount').textContent = d.total.count;
+
+    var rows = (d.recent || []).map(function (r) {
+      var v = r.commission_status === 'void';
+      return '<div class="ev"><i class="dot' + (v ? ' void' : '') + '"></i>' +
+        '<div class="tx"><div class="t">' + esc(r.plan) + ' 方案成交</div>' +
+        '<div class="s">' + esc(r.date) + '・成交 NT$ ' + money(r.amount) + '</div></div>' +
+        '<div class="rt' + (v ? ' void' : '') + '"><span class="amt">+' + money(r.commission_amount) + '</span>' +
+        '<em>' + esc(STATUS[r.commission_status] || '') + '</em></div></div>';
+    }).join('');
+
+    $('body').innerHTML =
+      '<section><div class="sec-h"><i class="bar"></i><span class="lb">獎金狀態</span></div>' +
+      '<div class="tri">' +
+      '<div class="c"><div class="n"><small>NT$</small>' + money(d.pending) + '</div><div class="l">待撥</div></div>' +
+      '<div class="c"><div class="n"><small>NT$</small>' + money(d.paid) + '</div><div class="l">已撥</div></div>' +
+      '<div class="c void"><div class="n"><small>NT$</small>' + money(d.voided) + '</div><div class="l">已回沖</div></div>' +
+      '</div></section>' +
+      '<section><div class="sec-h"><i class="bar"></i><span class="lb">我的推薦連結</span></div>' +
+      '<div class="card link"><code id="lnk">' + esc(link) + '</code>' +
+      '<button class="copy" id="cp" type="button">複製</button></div></section>' +
+      '<section><div class="sec-h"><i class="bar"></i><span class="lb">最近成交</span></div>' +
+      (rows ? '<div class="card">' + rows + '</div>'
+            : '<div class="empty"><div class="e">🌱</div><p class="t">還沒有成交紀錄</p>' +
+              '<p class="s">把你的推薦連結分享出去，成交後會顯示在這裡。</p></div>') +
+      '</section>';
+
+    $('cp').onclick = function () {
+      var b = this, done = function (ok) {
+        b.textContent = ok ? '已複製 ✓' : '請長按連結複製';
+        setTimeout(function () { b.textContent = '複製'; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(function () { done(true); }, function () { done(fallback()); });
+      } else done(fallback());
+      function fallback() {
+        try {
+          var t = document.createElement('textarea'); t.value = link;
+          document.body.appendChild(t); t.select();
+          var ok = document.execCommand('copy'); document.body.removeChild(t); return ok;
+        } catch (e) { return false; }
+      }
+    };
+  }
+
+  // 僅供預覽畫面：?demo=1 → 讀內嵌樣本（不走正式資料路徑）
+  if (q.get('demo') === '1') {
+    render({
+      ok: true, ref_code: 'DEMO88', name: '林小美',
+      this_month: { count: 4, commission: 4800 }, total: { count: 11, commission: 13200 },
+      pending: 4800, paid: 8400, voided: 1200,
+      recent: [
+        { date: '2026-12-03', plan: 'L3', amount: 6000, commission_amount: 1800, commission_status: 'earned' },
+        { date: '2026-12-02', plan: 'L2', amount: 3000, commission_amount: 900, commission_status: 'earned' },
+        { date: '2026-12-01', plan: 'L2', amount: 3000, commission_amount: 900, commission_status: 'earned' },
+        { date: '2026-12-01', plan: 'L3', amount: 6000, commission_amount: 1200, commission_status: 'earned' },
+        { date: '2026-11-18', plan: 'L2', amount: 3000, commission_amount: 1200, commission_status: 'void' },
+        { date: '2026-11-09', plan: 'L3', amount: 6000, commission_amount: 2400, commission_status: 'paid' }
+      ]
+    });
+    return;
+  }
+
+  if (!ref) { fail('🔗', '請用你的專屬連結開啟', '這個頁面需要專屬連結才能顯示你的資料，請向我們索取。'); return; }
+  if (!/^[A-Z0-9]{4,8}$/.test(ref)) { fail('🤔', '這個連結好像不完整', '請確認連結是否完整複製，或向我們索取新的連結。'); return; }
+
+  fetch(API + '?agent=' + encodeURIComponent(ref))
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d && d.ok) return render(d);
+      if (d && d.error === 'unknown_ref') return fail('🔍', '找不到這組推薦碼', '請確認連結是否正確，或聯絡我們確認你的帳號。');
+      if (d && d.error === 'bad_ref') return fail('🤔', '這個連結好像不完整', '請確認連結是否完整複製，或向我們索取新的連結。');
+      fail('⚠️', '暫時讀不到資料', '請稍後再試一次。');
+    })
+    .catch(function () { fail('📡', '連線失敗', '請檢查網路後重新開啟頁面。'); });
+})();
+</script>
+</body>
+</html>
