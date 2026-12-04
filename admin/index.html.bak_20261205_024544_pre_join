@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>經銷管理後台</title>
+<style>
+  :root{
+    --navy:#253043; --navy-d:#1E2838; --navy-3:#33415C;
+    --copper:#C4835A; --copper-l:#DFA77C;
+    --beige:#F5F1E8; --white:#fff; --muted:#A0AAB8;
+    --line:#E4DED1; --ink:#253043; --red:#B5483A; --green:#4E8A5F;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--beige); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",
+                "PingFang TC","Microsoft JhengHei",sans-serif;
+    font-size:14px; line-height:1.5; padding-bottom:40px;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:0 14px}
+  header{background:var(--navy);color:#fff;padding:18px 0 0;border-radius:0 0 22px 22px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  h1{margin:0;font-size:18px;font-weight:600}
+  .key{font-size:12.5px;color:var(--muted)}
+  .key b{color:var(--copper-l);font-weight:600}
+  .key button{margin-left:8px}
+  nav{display:flex;gap:4px;margin-top:14px}
+  nav button{
+    flex:1;max-width:180px;background:transparent;border:0;color:#C9D2DE;font:inherit;
+    padding:10px 6px;border-bottom:3px solid transparent;cursor:pointer;font-size:14px}
+  nav button.on{color:#fff;border-bottom-color:var(--copper);font-weight:600}
+  main{margin-top:16px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+  .card h2{margin:0 0 10px;font-size:15px}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+  th{text-align:left;color:#6B7585;font-weight:600;border-bottom:2px solid var(--line);padding:6px 8px}
+  td{border-bottom:1px solid var(--line);padding:7px 8px}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  tfoot td{font-weight:700;border-bottom:0;background:var(--beige)}
+  .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:var(--beige);border:1px solid var(--line)}
+  .tag.ok{color:var(--green);border-color:var(--green)}
+  .tag.warn{color:var(--copper);border-color:var(--copper)}
+  .tag.bad{color:var(--red);border-color:var(--red)}
+  .tag.off{color:var(--muted)}
+  button.b{
+    font:inherit;font-size:12.5px;border:1px solid var(--navy);background:var(--white);color:var(--navy);
+    border-radius:8px;padding:3px 10px;cursor:pointer}
+  button.b:hover{background:var(--beige)}
+  button.p{background:var(--copper);border-color:var(--copper);color:#fff}
+  button.d{border-color:var(--red);color:var(--red)}
+  .key button{font:inherit;font-size:12px;border:1px solid var(--muted);background:transparent;color:#fff;border-radius:8px;padding:2px 10px;cursor:pointer}
+  .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
+  label{font-size:12px;color:#6B7585;display:block}
+  input,select{
+    width:100%;font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);
+    border-radius:9px;margin-top:3px;background:#fff;color:var(--ink)}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px}
+  .bar>div{min-width:120px}
+  .msg{padding:9px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;background:#FBEFE6;border:1px solid var(--copper-l)}
+  .msg.err{background:#F8E6E3;border-color:var(--red);color:var(--red)}
+  .empty{color:var(--muted);padding:14px 4px}
+  #login{max-width:360px;margin:60px auto}
+  .hide{display:none!important}
+  .demo{background:var(--copper);color:#fff;font-size:12px;text-align:center;padding:3px}
+</style>
+</head>
+<body>
+<div id="demoBar" class="demo hide">示範資料（假資料，未連線後端）</div>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>經銷管理後台</h1>
+      <div class="key">金鑰：<b id="keyState">未登入</b><button id="changeKey" class="hide">換金鑰</button></div>
+    </div>
+    <nav id="tabs" class="hide">
+      <button data-t="agents" class="on">經銷商名單</button>
+      <button data-t="report">月結報表</button>
+      <button data-t="orders">訂單明細</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="login" class="card hide">
+    <h2>輸入 OP_KEY</h2>
+    <label>維運金鑰<input id="keyIn" type="password" autocomplete="off"></label>
+    <p id="loginMsg" class="msg err hide">金鑰錯誤，請重新輸入</p>
+    <button id="loginBtn" class="b p" style="margin-top:10px">登入</button>
+  </div>
+
+  <main id="main" class="hide">
+    <div id="msg" class="msg hide"></div>
+
+    <section id="p-agents">
+      <div class="card">
+        <h2 id="formTitle">新增／編輯經銷商</h2>
+        <div class="form">
+          <label>推薦碼（4–8 碼大寫英數）<input id="fRef" maxlength="8"></label>
+          <label>名稱<input id="fName"></label>
+          <label>抽成率 (%)<input id="fRate" type="number" min="0" max="100" value="10"></label>
+          <label>狀態<select id="fStatus"><option value="active">active</option><option value="inactive">inactive</option></select></label>
+          <label>聯絡<input id="fContact"></label>
+          <div><button id="fSave" class="b p">儲存</button> <button id="fClear" class="b">清空</button></div>
+        </div>
+      </div>
+      <div class="card"><h2>經銷商名單</h2><div class="scroll" id="agentsTbl"></div></div>
+    </section>
+
+    <section id="p-report" class="hide">
+      <div class="card">
+        <div class="bar">
+          <div><label>月份<input id="rMonth" type="month"></label></div>
+          <button id="rLoad" class="b p">查詢</button>
+        </div>
+        <div class="scroll" id="reportTbl"></div>
+      </div>
+    </section>
+
+    <section id="p-orders" class="hide">
+      <div class="card">
+        <div class="bar">
+          <div><label>推薦碼<input id="oRef" maxlength="8"></label></div>
+          <div><label>付款狀態<select id="oPay"><option value="">全部</option><option>pending</option><option>paid</option><option>failed</option></select></label></div>
+          <div><label>類型<select id="oKind"><option value="">全部</option><option>build</option><option>monthly</option></select></label></div>
+          <button id="oLoad" class="b p">查詢</button>
+        </div>
+        <div class="scroll" id="ordersTbl"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var API = 'https://ecard-ops-api.pages.dev';
+  var LS = 'ecard_admin_key';
+  var DEMO = /[?&]demo=1/.test(location.search);
+  var KEY = DEMO ? 'demo' : (localStorage.getItem(LS) || '');
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var money = function (n) { return 'NT$ ' + (Number(n) || 0).toLocaleString('en-US'); };
+  var tpeDate = function (t) {
+    t = Number(t); if (!t) return '';
+    return new Date(t + 8 * 3600000).toISOString().slice(0, 10);
+  };
+  var curMonth = function () { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 7); };
+
+  /* ── 假資料（僅 ?demo=1，不連線） ── */
+  var D = (function () {
+    var now = Date.now(), day = 86400000;
+    return {
+      agents: [
+        { ref_code: 'ALICE1', name: '林雅婷', rate_pct: 10, contact: 'LINE @alice', status: 'active' },
+        { ref_code: 'BOB888', name: '陳柏宇', rate_pct: 12, contact: '0912-000-111', status: 'active' },
+        { ref_code: 'CAFE77', name: '好咖啡行銷', rate_pct: 8, contact: 'cafe@example.com', status: 'inactive' }
+      ],
+      orders: [
+        { merchant_trade_no: 'TC2612050001', slug: 'hill-cafe', plan: 'L3', kind: 'build', amount: 6800, ref_code: 'ALICE1', pay_status: 'paid', commission_status: 'earned', commission_amount: 680, paid_at: now - 2 * day },
+        { merchant_trade_no: 'TC2612040002', slug: 'wen-studio', plan: 'L2', kind: 'build', amount: 3800, ref_code: 'ALICE1', pay_status: 'paid', commission_status: 'earned', commission_amount: 380, paid_at: now - 3 * day },
+        { merchant_trade_no: 'TC2612030003', slug: 'sun-bakery', plan: 'L3', kind: 'build', amount: 6800, ref_code: 'BOB888', pay_status: 'paid', commission_status: 'earned', commission_amount: 816, paid_at: now - 4 * day },
+        { merchant_trade_no: 'TC2612020004', slug: 'tea-lab', plan: 'L1', kind: 'build', amount: 1800, ref_code: 'BOB888', pay_status: 'paid', commission_status: 'void', commission_amount: 216, paid_at: now - 5 * day },
+        { merchant_trade_no: 'TC2611280005', slug: 'old-shop', plan: 'L2', kind: 'build', amount: 3800, ref_code: 'CAFE77', pay_status: 'paid', commission_status: 'paid', commission_amount: 304, paid_at: now - 8 * day },
+        { merchant_trade_no: 'TC2612010006', slug: 'hill-cafe', plan: 'L3', kind: 'monthly', amount: 299, ref_code: '', pay_status: 'paid', commission_status: 'none', commission_amount: 0, paid_at: now - 1 * day }
+      ]
+    };
+  })();
+  function demoCall(q) {
+    if (q.agents === 'list') return { ok: true, agents: D.agents };
+    if (q.agents === 'set') {
+      var a = D.agents.filter(function (x) { return x.ref_code === q.ref_code; })[0];
+      if (!a) D.agents.push(a = { ref_code: q.ref_code, rate_pct: 10, status: 'active' });
+      ['name', 'rate_pct', 'status', 'contact'].forEach(function (k) { if (q[k] !== undefined) a[k] = q[k]; });
+      return { ok: true, agent: a };
+    }
+    if (q.comm_report) {
+      var by = {}, total = 0, voided = 0;
+      D.orders.forEach(function (o) {
+        if (o.kind !== 'build' || o.pay_status !== 'paid' || tpeDate(o.paid_at).slice(0, 7) !== q.comm_report) return;
+        if (o.commission_status === 'void') { voided += o.commission_amount; return; }
+        if (o.commission_status !== 'earned') return;
+        var g = by[o.ref_code] || (by[o.ref_code] = { ref_code: o.ref_code, orders: 0, commission: 0 });
+        g.orders++; g.commission += o.commission_amount; total += o.commission_amount;
+      });
+      return { ok: true, month: q.comm_report, total: total, voided: voided, agents: Object.keys(by).map(function (k) { return by[k]; }) };
+    }
+    if (q.payout) {
+      var c = 0, m = 0;
+      D.orders.forEach(function (o) {
+        if (o.ref_code === q.payout && o.kind === 'build' && o.commission_status === 'earned' && tpeDate(o.paid_at).slice(0, 7) === q.month) {
+          o.commission_status = 'paid'; c++; m += o.commission_amount;
+        }
+      });
+      return { ok: true, ref_code: q.payout, month: q.month, count: c, amount: m };
+    }
+    if (q.orderset === 'list') {
+      return { ok: true, orders: D.orders.filter(function (o) {
+        return (!q.ref_code || o.ref_code === q.ref_code) && (!q.pay_status || o.pay_status === q.pay_status) && (!q.kind || o.kind === q.kind);
+      }) };
+    }
+    if (q.orderrefund) {
+      D.orders.forEach(function (o) { if (o.merchant_trade_no === q.orderrefund) o.commission_status = 'void'; });
+      return { ok: true, voided: true };
+    }
+    return { ok: false, error: 'unknown' };
+  }
+
+  /* ── 呼叫後端 ── */
+  function call(q) {
+    if (DEMO) return Promise.resolve(demoCall(q));
+    var qs = Object.keys(q).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]); }).join('&');
+    return fetch(API + '?' + qs + '&key=' + encodeURIComponent(KEY))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.error === 'forbidden') { logout(true); throw new Error('forbidden'); }
+        if (j && j.error === 'disabled') throw new Error('後端尚未設定 OP_KEY');
+        if (!j || !j.ok) throw new Error('操作失敗：' + ((j && j.error) || '未知原因'));
+        return j;
+      }, function () { throw new Error('連線失敗，請檢查網路後再試'); });
+  }
+  function note(t, err) {
+    var m = $('msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : '');
+  }
+  function fail(e) { if (e.message !== 'forbidden') note(e.message, true); }
+
+  /* ── 登入／分頁 ── */
+  function logout(wrong) {
+    localStorage.removeItem(LS); KEY = '';
+    show();
+    if (wrong) $('loginMsg').classList.remove('hide');
+  }
+  function show() {
+    var on = !!KEY;
+    $('login').classList.toggle('hide', on);
+    $('main').classList.toggle('hide', !on);
+    $('tabs').classList.toggle('hide', !on);
+    $('changeKey').classList.toggle('hide', !on);
+    $('keyState').textContent = on ? '已登入' : '未登入';
+    $('demoBar').classList.toggle('hide', !DEMO);
+    if (on) { loadAgents(); }
+  }
+  $('loginBtn').onclick = function () {
+    var k = $('keyIn').value.trim(); if (!k) return;
+    KEY = k; localStorage.setItem(LS, k); $('keyIn').value = ''; $('loginMsg').classList.add('hide'); show();
+  };
+  $('keyIn').onkeydown = function (e) { if (e.key === 'Enter') $('loginBtn').onclick(); };
+  $('changeKey').onclick = function () { logout(false); };
+  var tab = 'agents';
+  $('tabs').onclick = function (e) {
+    var t = e.target.getAttribute('data-t'); if (!t) return;
+    tab = t;
+    Array.prototype.forEach.call($('tabs').children, function (b) { b.classList.toggle('on', b === e.target); });
+    ['agents', 'report', 'orders'].forEach(function (x) { $('p-' + x).classList.toggle('hide', x !== t); });
+    $('msg').className = 'msg hide';
+    if (t === 'agents') loadAgents(); else if (t === 'report') loadReport(); else loadOrders();
+  };
+
+  /* ── A. 經銷商名單 ── */
+  var agentList = [];
+  function loadAgents() {
+    call({ agents: 'list' }).then(function (j) {
+      agentList = j.agents || [];
+      if (!agentList.length) { $('agentsTbl').innerHTML = '<div class="empty">尚無經銷商</div>'; return; }
+      $('agentsTbl').innerHTML = '<table><thead><tr><th>推薦碼</th><th>名稱</th><th class="n">抽成率(%)</th><th>狀態</th><th>聯絡</th><th></th></tr></thead><tbody>' +
+        agentList.map(function (a, i) {
+          var on = a.status === 'active';
+          return '<tr><td><b>' + esc(a.ref_code) + '</b></td><td>' + esc(a.name) + '</td><td class="n">' + esc(a.rate_pct) +
+            '</td><td><span class="tag ' + (on ? 'ok' : 'off') + '">' + esc(a.status) + '</span></td><td>' + esc(a.contact) +
+            '</td><td><button class="b" data-edit="' + i + '">編輯</button> <button class="b ' + (on ? 'd' : '') + '" data-tog="' + i + '">' + (on ? '停用' : '啟用') + '</button></td></tr>';
+        }).join('') + '</tbody></table>';
+    }, fail);
+  }
+  $('agentsTbl').onclick = function (e) {
+    var ed = e.target.getAttribute('data-edit'), tg = e.target.getAttribute('data-tog');
+    if (ed !== null) {
+      var a = agentList[ed];
+      $('fRef').value = a.ref_code; $('fName').value = a.name || ''; $('fRate').value = a.rate_pct;
+      $('fStatus').value = a.status; $('fContact').value = a.contact || '';
+      window.scrollTo(0, 0);
+    } else if (tg !== null) {
+      var b = agentList[tg];
+      call({ agents: 'set', ref_code: b.ref_code, status: b.status === 'active' ? 'inactive' : 'active' })
+        .then(function () { note('已更新 ' + b.ref_code); loadAgents(); }, fail);
+    }
+  };
+  $('fClear').onclick = function () {
+    ['fRef', 'fName', 'fContact'].forEach(function (i) { $(i).value = ''; });
+    $('fRate').value = 10; $('fStatus').value = 'active';
+  };
+  $('fSave').onclick = function () {
+    var ref = $('fRef').value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{4,8}$/.test(ref)) { note('推薦碼需為 4–8 碼英數大寫', true); return; }
+    var rate = Number($('fRate').value);
+    if (!isFinite(rate) || rate < 0 || rate > 100) { note('抽成率需在 0–100 之間', true); return; }
+    call({ agents: 'set', ref_code: ref, name: $('fName').value.trim(), rate_pct: rate,
+      status: $('fStatus').value, contact: $('fContact').value.trim() })
+      .then(function () { note('已儲存 ' + ref); $('fClear').onclick(); loadAgents(); }, fail);
+  };
+
+  /* ── B. 月結報表 ── */
+  $('rMonth').value = curMonth();
+  function loadReport() {
+    var m = $('rMonth').value || curMonth();
+    call({ comm_report: m }).then(function (j) {
+      var rows = j.agents || [], cnt = 0;
+      var body = rows.length ? rows.map(function (r) {
+        cnt += r.orders;
+        return '<tr><td><b>' + esc(r.ref_code) + '</b></td><td class="n">' + esc(r.orders) + '</td><td class="n">' + money(r.commission) +
+          '</td><td><button class="b p" data-pay="' + esc(r.ref_code) + '">標記已撥</button></td></tr>';
+      }).join('') : '<tr><td colspan="4" class="empty">此月份沒有待撥佣金</td></tr>';
+      $('reportTbl').innerHTML = '<table><thead><tr><th>推薦碼</th><th class="n">張數</th><th class="n">應發佣金</th><th></th></tr></thead><tbody>' + body +
+        '</tbody><tfoot><tr><td>合計</td><td class="n">' + cnt + '</td><td class="n">' + money(j.total) + '</td><td></td></tr>' +
+        '<tr><td style="font-weight:400;color:#6B7585">已回沖 (voided)，僅供對帳</td><td></td><td class="n" style="font-weight:400;color:var(--red)">' + money(j.voided) + '</td><td></td></tr></tfoot></table>';
+    }, fail);
+  }
+  $('rLoad').onclick = loadReport;
+  $('reportTbl').onclick = function (e) {
+    var ref = e.target.getAttribute('data-pay'); if (!ref) return;
+    var m = $('rMonth').value || curMonth();
+    if (!confirm('確定將 ' + ref + ' 在 ' + m + ' 的佣金標記為已撥？')) return;
+    call({ payout: ref, month: m }).then(function (j) {
+      note('已標記 ' + j.ref_code + '：' + j.count + ' 張，共 ' + money(j.amount)); loadReport();
+    }, fail);
+  };
+
+  /* ── C. 訂單明細 ── */
+  function loadOrders() {
+    var q = { orderset: 'list' };
+    var r = $('oRef').value.trim().toUpperCase();
+    if (r) q.ref_code = r;
+    if ($('oPay').value) q.pay_status = $('oPay').value;
+    if ($('oKind').value) q.kind = $('oKind').value;
+    call(q).then(function (j) {
+      var rows = (j.orders || []).slice().sort(function (a, b) { return (Number(b.paid_at) || 0) - (Number(a.paid_at) || 0); });
+      if (!rows.length) { $('ordersTbl').innerHTML = '<div class="empty">沒有符合的訂單</div>'; return; }
+      var cs = { earned: 'warn', paid: 'ok', 'void': 'bad', none: 'off' };
+      $('ordersTbl').innerHTML = '<table><thead><tr><th>訂單編號</th><th>slug</th><th>方案</th><th>類型</th><th class="n">金額</th><th>推薦碼</th><th>付款</th><th>佣金狀態</th><th class="n">佣金</th><th>付款日</th><th></th></tr></thead><tbody>' +
+        rows.map(function (o) {
+          var can = o.kind === 'build' && o.pay_status === 'paid' && o.commission_status === 'earned';
+          return '<tr><td>' + esc(o.merchant_trade_no) + '</td><td>' + esc(o.slug) + '</td><td>' + esc(o.plan) + '</td><td>' + esc(o.kind) +
+            '</td><td class="n">' + money(o.amount) + '</td><td>' + esc(o.ref_code) + '</td><td>' + esc(o.pay_status) +
+            '</td><td><span class="tag ' + (cs[o.commission_status] || 'off') + '">' + esc(o.commission_status) + '</span></td><td class="n">' + money(o.commission_amount) +
+            '</td><td>' + esc(tpeDate(o.paid_at)) + '</td><td>' + (can ? '<button class="b d" data-refund="' + esc(o.merchant_trade_no) + '">回沖</button>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }, fail);
+  }
+  $('oLoad').onclick = loadOrders;
+  $('ordersTbl').onclick = function (e) {
+    var tno = e.target.getAttribute('data-refund'); if (!tno) return;
+    var reason = prompt('回沖原因（' + tno + '）：');
+    if (reason === null) return;
+    call({ orderrefund: tno, reason: reason.trim() })
+      .then(function () { note('已回沖 ' + tno); loadOrders(); }, fail);
+  };
+
+  show();
+  if (DEMO) {
+    // 截圖用：?demo=1&tab=report|orders
+    var m = location.search.match(/[&?]tab=(report|orders)/);
+    if (m) $('tabs').querySelector('[data-t=' + m[1] + ']').click();
+  }
+})();
+</script>
+</body>
+</html>

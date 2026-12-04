@@ -102,7 +102,7 @@
           <label>推薦碼（4–8 碼大寫英數）<input id="fRef" maxlength="8"></label>
           <label>名稱<input id="fName"></label>
           <label>抽成率 (%)<input id="fRate" type="number" min="0" max="100" value="10"></label>
-          <label>狀態<select id="fStatus"><option value="active">active</option><option value="inactive">inactive</option></select></label>
+          <label>狀態<select id="fStatus"><option value="active">active</option><option value="inactive">inactive</option><option value="pending">pending</option></select></label>
           <label>聯絡<input id="fContact"></label>
           <div><button id="fSave" class="b p">儲存</button> <button id="fClear" class="b">清空</button></div>
         </div>
@@ -272,8 +272,8 @@
         agentList.map(function (a, i) {
           var on = a.status === 'active';
           return '<tr><td><b>' + esc(a.ref_code) + '</b></td><td>' + esc(a.name) + '</td><td class="n">' + esc(a.rate_pct) +
-            '</td><td><span class="tag ' + (on ? 'ok' : 'off') + '">' + esc(a.status) + '</span></td><td>' + esc(a.contact) +
-            '</td><td><button class="b" data-edit="' + i + '">編輯</button> <button class="b ' + (on ? 'd' : '') + '" data-tog="' + i + '">' + (on ? '停用' : '啟用') + '</button></td></tr>';
+            '</td><td><span class="tag ' + (on ? 'ok' : a.status === 'pending' ? 'warn' : 'off') + '">' + esc(a.status) + '</span></td><td>' + esc(a.contact) +
+            '</td><td><button class="b" data-edit="' + i + '">編輯</button> <button class="b ' + (on ? 'd' : a.status === 'pending' ? 'p' : '') + '" data-tog="' + i + '">' + (on ? '停用' : '啟用') + '</button></td></tr>';
         }).join('') + '</tbody></table>';
     }, fail);
   }

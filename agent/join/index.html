@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>加入經銷夥伴</title>
+<style>
+  :root{
+    --navy:#253043; --navy-d:#1E2838; --copper:#C4835A; --copper-l:#DFA77C;
+    --beige:#F5F1E8; --white:#fff; --muted:#A0AAB8; --line:#E4DED1; --ink:#253043;
+    --red:#B5483A; --green:#4E8A5F;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--beige);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    font-size:15px;line-height:1.6;padding-bottom:40px;
+  }
+  header{background:var(--navy);color:#fff;padding:26px 18px 30px;border-radius:0 0 22px 22px;text-align:center}
+  h1{margin:0;font-size:20px;font-weight:600}
+  header p{margin:6px 0 0;font-size:13px;color:var(--copper-l)}
+  .wrap{max-width:480px;margin:-16px auto 0;padding:0 14px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:#6B7585;margin-bottom:14px}
+  label small{color:var(--muted)}
+  input{
+    width:100%;font:inherit;font-size:16px;padding:10px 12px;margin-top:5px;
+    border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus{outline:2px solid var(--copper-l);border-color:var(--copper)}
+  button{
+    font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--copper);
+    background:var(--copper);color:#fff;font-size:16px;font-weight:600;padding:11px 16px;width:100%}
+  button:disabled{opacity:.6;cursor:default}
+  button.ghost{background:var(--white);color:var(--navy);border-color:var(--navy);font-size:13px;font-weight:500;width:auto;padding:6px 14px;flex:none}
+  .err{background:#F8E6E3;border:1px solid var(--red);color:var(--red);border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:12px}
+  .hint{font-size:12.5px;color:#6B7585;margin:12px 0 0}
+  .badge{display:inline-block;padding:2px 12px;border-radius:12px;font-size:13px;color:var(--copper);border:1px solid var(--copper);background:#FBEFE6}
+  .ok h2{margin:10px 0 4px;font-size:18px}
+  .code{font-size:34px;font-weight:700;letter-spacing:6px;text-align:center;color:var(--navy);
+        background:var(--beige);border:1px dashed var(--copper);border-radius:12px;padding:10px 0;margin:12px 0 4px}
+  .lbl{font-size:12.5px;color:#6B7585;margin:14px 0 4px}
+  .row{display:flex;gap:8px;align-items:center}
+  .link{flex:1;min-width:0;font-size:13px;background:var(--beige);border:1px solid var(--line);border-radius:9px;padding:8px 10px;
+        overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>加入經銷夥伴</h1>
+  <p>填寫資料，送出後由我們為你開通</p>
+</header>
+
+<div class="wrap">
+  <form id="form" class="card" novalidate>
+    <div id="err" class="err hide"></div>
+    <label>名稱（必填）
+      <input id="name" maxlength="80" autocomplete="name" placeholder="例：林雅婷／好咖啡行銷" required>
+    </label>
+    <label>聯絡方式 <small>（選填：LINE／電話／Email）</small>
+      <input id="contact" maxlength="120" autocomplete="off" placeholder="例：LINE @alice 或 0912-000-111">
+    </label>
+    <button id="go" type="submit">送出</button>
+    <p class="hint">送出後狀態為「等待開通」，開通後才開始計算佣金。</p>
+  </form>
+
+  <section id="done" class="card ok hide">
+    <span class="badge">已送出，等待開通</span>
+    <h2 id="hello"></h2>
+    <div class="hint" style="margin-top:0">我們開通後，你的推薦連結帶來的訂單才會計佣。請先存下以下資訊。</div>
+    <div class="lbl">我的推薦碼</div>
+    <div class="code" id="code"></div>
+    <div class="lbl">我的推薦連結（分享給客戶）</div>
+    <div class="row"><div class="link" id="pay"></div><button class="ghost" data-copy="pay">複製</button></div>
+    <div class="lbl">我的看板（查看成交與佣金）</div>
+    <div class="row"><div class="link" id="board"></div><button class="ghost" data-copy="board">複製</button></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var API = 'https://ecard-ops-api.pages.dev';
+  var $ = function (id) { return document.getElementById(id); };
+  var MSG = {
+    too_many_pending: '目前待開通的申請較多，請稍後再試，或直接聯絡我們。',
+    bad_name: '請輸入名稱（80 字以內）。',
+    bad_contact: '聯絡方式太長（120 字以內）。',
+    no_code: '系統忙碌，請再試一次。'
+  };
+  function showErr(t) { var e = $('err'); e.textContent = t; e.classList.toggle('hide', !t); }
+
+  $('form').onsubmit = function (ev) {
+    ev.preventDefault();
+    var name = $('name').value.trim(), contact = $('contact').value.trim();
+    if (!name) { showErr(MSG.bad_name); return; }
+    showErr('');
+    var btn = $('go'); btn.disabled = true; btn.textContent = '送出中…';
+    fetch(API + '?agentjoin=1&name=' + encodeURIComponent(name) + '&contact=' + encodeURIComponent(contact))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) { showErr(MSG[j && j.error] || '送出失敗，請稍後再試。'); return; }
+        $('hello').textContent = (j.name || name) + '，歡迎加入';
+        $('code').textContent = j.ref_code;
+        $('pay').textContent = j.pay_link; $('pay').title = j.pay_link;
+        $('board').textContent = j.board_link; $('board').title = j.board_link;
+        $('form').classList.add('hide'); $('done').classList.remove('hide');
+        window.scrollTo(0, 0);
+      })
+      .catch(function () { showErr('網路異常，請稍後再試。'); })
+      .then(function () { btn.disabled = false; btn.textContent = '送出'; });
+  };
+
+  document.addEventListener('click', function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute('data-copy');
+    if (!id) return;
+    var t = $(id).textContent, b = e.target;
+    function done() { b.textContent = '已複製'; setTimeout(function () { b.textContent = '複製'; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fallback(t); done(); });
+    else { fallback(t); done(); }
+  });
+  function fallback(t) {
+    var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); } catch (_) {} document.body.removeChild(ta);
+  }
+})();
+</script>
+</body>
+</html>
