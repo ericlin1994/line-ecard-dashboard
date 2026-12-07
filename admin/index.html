@@ -369,6 +369,12 @@
   };
 
   /* ── D. 帳務總覽（只算建置費；不扣綠界手續費） ── */
+  var LEDGER_NAMES = {
+    quanzhi: '銓治工程 鄧溢錩', cavin: '銓治工程 謝銘賢 Cavin', carolyn: '銓治工程 魏依依 Carolyn',
+    chunmei: '永慶房屋 劉春美', ethan: '銓治工程 邱智顯 Ethan', linmu: '霖沐室內裝修 黃聖霖 LION',
+    jerrywu: '企業教練 吳伯謙 Jerry', glazier: '玻璃小工', jet: '捷利勁 楊庭豪 Jet',
+    liferenew: '環貫綠佳利 游輝岳×高瑜均', juhui: '聚匯台灣集運 謝宥騏'
+  };
   function loadLedger() {
     call({ orderset: 'list', kind: 'build', pay_status: 'paid' }).then(function (j) {
       var rows = (j.orders || []).filter(function (o) { return o.kind === 'build' && o.pay_status === 'paid'; });
@@ -393,12 +399,19 @@
         var p = by[k]; tc += p[0]; tg += p[1]; tm += p[2];
         return '<tr><td><b>' + k + '</b></td><td class="n">' + p[0] + '</td><td class="n">' + money(p[1]) + '</td><td class="n">' + money(p[2]) + '</td></tr>';
       }).join('');
+      var detail = rows.slice().sort(function (a, b) { return (Number(a.paid_at) || 0) - (Number(b.paid_at) || 0); }).map(function (o) {
+        return '<tr><td>' + esc(LEDGER_NAMES[o.slug] || o.slug) + '</td><td>' + esc(o.plan) + '</td><td class="n">' + money(o.amount) +
+          '</td><td>' + esc(tpeDate(o.paid_at)) + '</td></tr>';
+      }).join('');
       $('ledgerBox').innerHTML =
         '<div style="display:flex;gap:10px;flex-wrap:wrap">' + big('總賣出', gross) + big('分出去（佣金）', out) + big('公司淨收', net, 'var(--green)') + '</div>' +
         '<div style="margin:10px 2px 14px;font-size:12.5px;color:#6B7585">待撥 ' + money(earned) + '　已撥 ' + money(paidComm) +
         '　已回沖 <span style="color:var(--red)">' + money(voided) + '</span>（僅供對帳）</div>' +
         '<div class="scroll"><table><thead><tr><th>方案</th><th class="n">張數</th><th class="n">賣出</th><th class="n">佣金</th></tr></thead><tbody>' + body +
-        '</tbody><tfoot><tr><td>合計</td><td class="n">' + tc + '</td><td class="n">' + money(tg) + '</td><td class="n">' + money(tm) + '</td></tr></tfoot></table></div>';
+        '</tbody><tfoot><tr><td>合計</td><td class="n">' + tc + '</td><td class="n">' + money(tg) + '</td><td class="n">' + money(tm) + '</td></tr></tfoot></table></div>' +
+        '<h3 style="margin:18px 2px 8px;font-size:14px">客戶明細</h3>' +
+        '<div class="scroll"><table><thead><tr><th>客戶</th><th>方案</th><th class="n">金額</th><th>付款日</th></tr></thead><tbody>' + detail +
+        '</tbody><tfoot><tr><td>合計</td><td class="n">' + rows.length + '</td><td class="n">' + money(gross) + '</td><td></td></tr></tfoot></table></div>';
     }, fail);
   }
 
