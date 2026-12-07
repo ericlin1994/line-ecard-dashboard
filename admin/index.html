@@ -80,6 +80,7 @@
       <button data-t="agents" class="on">經銷商名單</button>
       <button data-t="report">月結報表</button>
       <button data-t="orders">訂單明細</button>
+      <button data-t="ledger">帳務總覽</button>
     </nav>
   </div>
 </header>
@@ -129,6 +130,13 @@
           <button id="oLoad" class="b p">查詢</button>
         </div>
         <div class="scroll" id="ordersTbl"></div>
+      </div>
+    </section>
+
+    <section id="p-ledger" class="hide">
+      <div class="card">
+        <h2>帳務總覽（建置費，已付款）</h2>
+        <div id="ledgerBox"></div>
       </div>
     </section>
   </main>
@@ -257,9 +265,9 @@
     var t = e.target.getAttribute('data-t'); if (!t) return;
     tab = t;
     Array.prototype.forEach.call($('tabs').children, function (b) { b.classList.toggle('on', b === e.target); });
-    ['agents', 'report', 'orders'].forEach(function (x) { $('p-' + x).classList.toggle('hide', x !== t); });
+    ['agents', 'report', 'orders', 'ledger'].forEach(function (x) { $('p-' + x).classList.toggle('hide', x !== t); });
     $('msg').className = 'msg hide';
-    if (t === 'agents') loadAgents(); else if (t === 'report') loadReport(); else loadOrders();
+    if (t === 'agents') loadAgents(); else if (t === 'report') loadReport(); else if (t === 'ledger') loadLedger(); else loadOrders();
   };
 
   /* ── A. 經銷商名單 ── */
@@ -360,10 +368,44 @@
       .then(function () { note('已回沖 ' + tno); loadOrders(); }, fail);
   };
 
+  /* ── D. 帳務總覽（只算建置費；不扣綠界手續費） ── */
+  function loadLedger() {
+    call({ orderset: 'list', kind: 'build', pay_status: 'paid' }).then(function (j) {
+      var rows = (j.orders || []).filter(function (o) { return o.kind === 'build' && o.pay_status === 'paid'; });
+      if (!rows.length) { $('ledgerBox').innerHTML = '<div class="empty">目前沒有已付款的建置費訂單</div>'; return; }
+      var gross = 0, earned = 0, paidComm = 0, voided = 0, by = { L1: [0, 0, 0], L2: [0, 0, 0], L3: [0, 0, 0] };
+      rows.forEach(function (o) {
+        var amt = Number(o.amount) || 0, c = Number(o.commission_amount) || 0, p = by[o.plan];
+        gross += amt;
+        if (o.commission_status === 'earned') earned += c;
+        else if (o.commission_status === 'paid') paidComm += c;
+        else if (o.commission_status === 'void') voided += c;
+        if (p) { p[0]++; p[1] += amt; if (o.commission_status === 'earned' || o.commission_status === 'paid') p[2] += c; }
+      });
+      var out = earned + paidComm, net = gross - out;
+      var big = function (label, val, color) {
+        return '<div style="flex:1;min-width:150px;background:var(--beige);border:1px solid var(--line);border-radius:12px;padding:12px 14px">' +
+          '<div style="font-size:12px;color:#6B7585">' + label + '</div>' +
+          '<div style="font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;' + (color ? 'color:' + color : '') + '">' + money(val) + '</div></div>';
+      };
+      var tc = 0, tg = 0, tm = 0;
+      var body = ['L1', 'L2', 'L3'].map(function (k) {
+        var p = by[k]; tc += p[0]; tg += p[1]; tm += p[2];
+        return '<tr><td><b>' + k + '</b></td><td class="n">' + p[0] + '</td><td class="n">' + money(p[1]) + '</td><td class="n">' + money(p[2]) + '</td></tr>';
+      }).join('');
+      $('ledgerBox').innerHTML =
+        '<div style="display:flex;gap:10px;flex-wrap:wrap">' + big('總賣出', gross) + big('分出去（佣金）', out) + big('公司淨收', net, 'var(--green)') + '</div>' +
+        '<div style="margin:10px 2px 14px;font-size:12.5px;color:#6B7585">待撥 ' + money(earned) + '　已撥 ' + money(paidComm) +
+        '　已回沖 <span style="color:var(--red)">' + money(voided) + '</span>（僅供對帳）</div>' +
+        '<div class="scroll"><table><thead><tr><th>方案</th><th class="n">張數</th><th class="n">賣出</th><th class="n">佣金</th></tr></thead><tbody>' + body +
+        '</tbody><tfoot><tr><td>合計</td><td class="n">' + tc + '</td><td class="n">' + money(tg) + '</td><td class="n">' + money(tm) + '</td></tr></tfoot></table></div>';
+    }, fail);
+  }
+
   show();
   if (DEMO) {
-    // 截圖用：?demo=1&tab=report|orders
-    var m = location.search.match(/[&?]tab=(report|orders)/);
+    // 截圖用：?demo=1&tab=report|orders|ledger
+    var m = location.search.match(/[&?]tab=(report|orders|ledger)/);
     if (m) $('tabs').querySelector('[data-t=' + m[1] + ']').click();
   }
 })();
