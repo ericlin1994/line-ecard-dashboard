@@ -73,6 +73,9 @@
   #p-quote .qpanel h2{margin:0 0 6px;font-size:15px}
   #p-quote .qpanel label{display:block;font-size:12px;color:#6B7585;margin:9px 0 0}
   #p-quote .qpanel .hint{font-size:12px;color:#888;margin-top:3px}
+  #p-quote #qLineHint{margin-top:14px;padding:8px 10px;font-size:12.5px;line-height:1.5;color:#7a5a2b;background:#fbf4e6;border:1px solid #ecd9b4;border-radius:8px}
+  #p-quote #qLineHint[hidden]{display:none}
+  #p-quote .qpanel .qprint2{margin-top:8px;background:#fff;color:var(--copper);border:1px solid var(--copper)}
   #p-quote .qpanel .qprint{margin-top:16px;width:100%;padding:10px;font:inherit;font-size:15px;border:0;border-radius:9px;background:var(--copper);color:#fff;cursor:pointer}
   #p-quote .qstage{flex:1;min-width:0;overflow:auto;display:flex;justify-content:flex-start}
   #p-quote .sheet{width:210mm;min-height:297mm;background:#fff;padding:9mm 10mm;font-size:10pt;line-height:1.5;color:#000;box-shadow:0 2px 10px rgba(0,0,0,.25);flex:none;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
@@ -227,7 +230,9 @@
           <label for="qPrice">單價（含稅，可改＝特價）</label><input type="number" id="qPrice" min="0" step="1">
           <div class="hint" id="qPriceHint"></div>
           <label for="qNote">備註</label><input type="text" id="qNote">
-          <button type="button" id="qBtnPrint" class="qprint">🖨 列印 / 另存 PDF</button>
+          <div id="qLineHint" hidden>LINE 內建瀏覽器無法列印或存 PDF：請點右上角 ⋯ → 用 Safari 開啟，或按下方「下載 PDF」。</div>
+          <button type="button" id="qBtnPdf" class="qprint">⬇ 下載 PDF</button>
+          <button type="button" id="qBtnPrint" class="qprint qprint2">🖨 列印（Safari／電腦）</button>
         </form>
 
         <div class="qstage">
@@ -702,6 +707,33 @@
   $('tabs').addEventListener('click', function () { setTimeout(fitSheet, 0); });
   if (window.ResizeObserver) new ResizeObserver(fitSheet).observe($('qSheet'));
   fitSheet();
+
+  /* LINE 內建瀏覽器提示 + 直接下載 PDF（html2pdf.js） */
+  if (/Line\//i.test(navigator.userAgent) || /LIFF/i.test(navigator.userAgent)) $('qLineHint').hidden = false;
+  var H2P_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+  function loadHtml2pdf() {
+    if (!document.getElementById('h2pScript')) {
+      var s = document.createElement('script');
+      s.id = 'h2pScript'; s.src = H2P_URL; s.defer = true;
+      document.head.appendChild(s);
+    }
+  }
+  loadHtml2pdf();
+  $('qBtnPdf').addEventListener('click', function () {
+    if (!window.html2pdf) { window.print(); return; }
+    var b = $('qScale'), sh = $('qSheet');
+    b.classList.remove('scaled'); sh.style.transform = ''; b.style.width = b.style.height = '';
+    var no = $('qNo').value.trim() || new Date().toISOString().slice(0, 10);
+    var opt = {
+      margin: [8, 8, 8, 8],
+      filename: '報價單_' + no + '.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    var done = function () { fitSheet(); };
+    try { window.html2pdf().set(opt).from(sh).save().then(done, done); } catch (e) { done(); window.print(); }
+  });
 })();
 </script>
 </body>
