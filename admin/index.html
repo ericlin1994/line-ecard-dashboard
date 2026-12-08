@@ -66,6 +66,63 @@
   #login{max-width:360px;margin:60px auto}
   .hide{display:none!important}
   .demo{background:var(--copper);color:#fff;font-size:12px;text-align:center;padding:3px}
+
+  /* ===== 報價單產生器（全部限定在 #p-quote 之下） ===== */
+  #p-quote .qapp{display:flex;gap:14px;align-items:flex-start}
+  #p-quote .qpanel{width:290px;flex:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+  #p-quote .qpanel h2{margin:0 0 6px;font-size:15px}
+  #p-quote .qpanel label{display:block;font-size:12px;color:#6B7585;margin:9px 0 0}
+  #p-quote .qpanel .hint{font-size:12px;color:#888;margin-top:3px}
+  #p-quote .qpanel .qprint{margin-top:16px;width:100%;padding:10px;font:inherit;font-size:15px;border:0;border-radius:9px;background:var(--copper);color:#fff;cursor:pointer}
+  #p-quote .qstage{flex:1;min-width:0;overflow:auto;display:flex;justify-content:flex-start}
+  #p-quote .sheet{width:210mm;min-height:297mm;background:#fff;padding:9mm 10mm;font-size:10pt;line-height:1.5;color:#000;box-shadow:0 2px 10px rgba(0,0,0,.25);flex:none;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+  #p-quote .sheet em{font-style:normal}
+  #p-quote .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #p-quote .brand{display:flex;align-items:center;gap:6px;flex:none}
+  #p-quote .logo{width:46px;height:46px;position:relative;background:#fff;flex:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #p-quote .logo i{display:block}
+  #p-quote .logo i:nth-child(1),#p-quote .logo i:nth-child(4){background:#d62828}
+  #p-quote .logo i:nth-child(2),#p-quote .logo i:nth-child(3){background:#1d4ea8}
+  #p-quote .logo b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:bold 20px/1 Arial,sans-serif;letter-spacing:1px}
+  #p-quote .brand .nm{font-size:15pt;font-weight:bold;line-height:1.1}
+  #p-quote .brand .nm small{display:block;font-size:8pt;font-weight:normal;letter-spacing:1px}
+  #p-quote .contact{font-size:8pt;line-height:1.5;text-align:left}
+  #p-quote .qtitle{font-size:22pt;font-weight:bold;letter-spacing:4px;white-space:nowrap}
+  #p-quote .info{display:grid;grid-template-columns:1fr 1fr;border:1px solid #000;border-bottom:0;margin-top:8px}
+  #p-quote .info div{padding:3px 6px;line-height:1.7}
+  #p-quote .info div:first-child{border-right:1px solid #000}
+  #p-quote .info span{display:block;min-height:1.7em}
+  #p-quote table.items{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;white-space:normal}
+  #p-quote .items th,#p-quote .items td{border:1px solid #000;padding:2px 4px;height:7.2mm;text-align:center;vertical-align:middle;word-break:break-all;font-weight:normal;background:#fff;color:#000}
+  #p-quote .items th{background:#f0f0f0;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #p-quote .items td.l{text-align:left}
+  #p-quote .items td.r{text-align:right}
+  #p-quote .items tr{page-break-inside:avoid;break-inside:avoid}
+  #p-quote .items .foot td{height:auto;padding:4px 6px}
+  #p-quote .items .foot td.tot{text-align:right;font-weight:bold;font-size:11pt}
+  #p-quote .terms{border:1px solid #000;border-top:0;padding:5px 8px;font-size:8pt;line-height:1.45}
+  #p-quote .terms h3{margin:0 0 3px;font-size:9pt}
+  #p-quote .terms p{margin:0 0 2px}
+  #p-quote .bottom{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:9pt;line-height:1.7;page-break-inside:avoid;break-inside:avoid}
+  #p-quote .bottom .sig .ln{display:inline-block;border-bottom:1px solid #000;min-width:42mm;height:1em}
+  #p-quote .thanks{text-align:center;font-weight:bold;margin:8px 0 6px;font-size:9.5pt}
+  #p-quote .sign{display:flex;gap:40px;font-size:9pt;border-top:1px solid #000;padding-top:4px;page-break-inside:avoid;break-inside:avoid}
+  #p-quote .sign span{flex:1}
+  @media (max-width:900px){
+    #p-quote .qapp{flex-direction:column;align-items:stretch}
+    #p-quote .qpanel{width:100%}
+    #p-quote .qpanel input,#p-quote .qpanel select{width:100%;font-size:16px}
+    #p-quote .qstage{width:100%;flex:none}
+  }
+  @media print{
+    @page{size:A4;margin:8mm}
+    html,body{background:#fff;padding:0;margin:0}
+    header,#demoBar,#msg,#login,#p-quote .qpanel{display:none!important}
+    .wrap{max-width:none;margin:0;padding:0}
+    main{margin:0}
+    #p-quote .qapp,#p-quote .qstage{display:block;overflow:visible;padding:0;margin:0}
+    #p-quote .sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;background:#fff}
+  }
 </style>
 </head>
 <body>
@@ -81,6 +138,7 @@
       <button data-t="report">月結報表</button>
       <button data-t="orders">訂單明細</button>
       <button data-t="ledger">帳務總覽</button>
+      <button data-t="quote">報價單</button>
     </nav>
   </div>
 </header>
@@ -137,6 +195,63 @@
       <div class="card">
         <h2>帳務總覽（建置費，已付款）</h2>
         <div id="ledgerBox"></div>
+      </div>
+    </section>
+
+    <section id="p-quote" class="hide">
+      <div class="qapp">
+        <form class="qpanel" onsubmit="return false">
+          <h2>報價單產生器</h2>
+          <label for="qDate">日期</label><input type="date" id="qDate">
+          <label for="qNo">單號</label><input type="text" id="qNo" placeholder="可留空">
+          <label for="qTo">TO（客戶）</label><input type="text" id="qTo" placeholder="例：樸舍工程企業社">
+          <label for="qContact">聯絡人</label><input type="text" id="qContact" placeholder="例：劉仲康">
+          <label for="qPlan">方案</label>
+          <select id="qPlan"><option value="L1">L1</option><option value="L2" selected>L2</option><option value="L3">L3</option></select>
+          <label for="qProject">案名</label><input type="text" id="qProject">
+          <label for="qAddr">地址</label><input type="text" id="qAddr">
+          <label for="qPrice">單價（含稅，可改＝特價）</label><input type="number" id="qPrice" min="0" step="1">
+          <div class="hint" id="qPriceHint"></div>
+          <label for="qNote">備註</label><input type="text" id="qNote">
+          <button type="button" id="qBtnPrint" class="qprint">🖨 列印 / 另存 PDF</button>
+        </form>
+
+        <div class="qstage">
+          <div class="sheet" id="qSheet">
+            <div class="head">
+              <div class="brand">
+                <div class="logo"><i></i><i></i><i></i><i></i><b>TC</b></div>
+                <div class="nm">台創 創意事業<small>TC LTD.</small></div>
+              </div>
+              <div class="contact">
+                TEL:02-8648-8989（代表號）｜FAX:02-8648-1991<br>
+                地址：新北市中和區 連城路518巷8號<br>
+                e-mail:tcltdben@gmail.com
+              </div>
+              <div class="qtitle">報 價 單</div>
+            </div>
+            <div class="info">
+              <div><span>日期：<em id="qpDate"></em></span><span>TO：<em id="qpTo"></em></span><span>案名：<em id="qpProject"></em></span></div>
+              <div><span>單號：<em id="qpNo"></em></span><span>聯絡人：<em id="qpContact"></em></span><span>地址：<em id="qpAddr"></em></span></div>
+            </div>
+            <table class="items">
+              <colgroup><col style="width:9%"><col style="width:34%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:11%"><col style="width:12%"><col style="width:12%"></colgroup>
+              <thead><tr><th>項次</th><th>品名及服務內容</th><th>規格</th><th>數量</th><th>單位</th><th>單價</th><th>總價(含稅)</th><th>備註</th></tr></thead>
+              <tbody id="qpRows"></tbody>
+              <tfoot>
+                <tr class="foot"><td colspan="8" class="l">備註：<span id="qpNote"></span></td></tr>
+                <tr class="foot"><td colspan="8" class="tot">合計金額(含稅)：<span id="qpTotal"></span></td></tr>
+              </tfoot>
+            </table>
+            <div class="terms" id="qpTerms"></div>
+            <div class="bottom">
+              <div>匯款銀行：第一銀行-金城分行 (007-6076)<br>銀行帳號：607-10-051011<br>公司戶名：台創創意事業</div>
+              <div class="sig">◆ 客戶確認：<span class="ln"></span><br>日期：<span class="ln"></span></div>
+            </div>
+            <div class="thanks">承蒙各方先進愛戴，如有不週，敬請不吝指教，感謝您的支持！</div>
+            <div class="sign"><span>審核：</span><span>會計：</span><span>承辦業務：</span></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -265,9 +380,9 @@
     var t = e.target.getAttribute('data-t'); if (!t) return;
     tab = t;
     Array.prototype.forEach.call($('tabs').children, function (b) { b.classList.toggle('on', b === e.target); });
-    ['agents', 'report', 'orders', 'ledger'].forEach(function (x) { $('p-' + x).classList.toggle('hide', x !== t); });
+    ['agents', 'report', 'orders', 'ledger', 'quote'].forEach(function (x) { $('p-' + x).classList.toggle('hide', x !== t); });
     $('msg').className = 'msg hide';
-    if (t === 'agents') loadAgents(); else if (t === 'report') loadReport(); else if (t === 'ledger') loadLedger(); else loadOrders();
+    if (t === 'agents') loadAgents(); else if (t === 'report') loadReport(); else if (t === 'ledger') loadLedger(); else if (t === 'orders') loadOrders();
   };
 
   /* ── A. 經銷商名單 ── */
@@ -417,10 +532,104 @@
 
   show();
   if (DEMO) {
-    // 截圖用：?demo=1&tab=report|orders|ledger
-    var m = location.search.match(/[&?]tab=(report|orders|ledger)/);
+    // 截圖用：?demo=1&tab=report|orders|ledger|quote
+    var m = location.search.match(/[&?]tab=(report|orders|ledger|quote)/);
     if (m) $('tabs').querySelector('[data-t=' + m[1] + ']').click();
   }
+})();
+
+/* ── E. 報價單產生器（獨立 IIFE；元素 id 皆以 q 開頭） ── */
+(function () {
+  var PLANS = {
+    L1: { price: 8000, name: '電子名片(L1方案)', note: 'L1 方案，免年費；發票統編 91823882',
+      items: ['LINE電子名片(L1方案)', '名片＋分享', '簡易一頁式網站', '客製化專屬網域'] },
+    L2: { price: 16000, name: '電子名片(L2升級方案)', note: 'L2 升級方案，免年費；發票統編 91823882',
+      items: ['LINE電子名片(L2升級方案)', '名片＋追蹤', '簡易一頁式網站', '客製化專屬網域', '潛在客群追蹤儀表板'] },
+    L3: { price: 19000, name: '電子名片(L3方案)', note: 'L3 方案，建置含稅 NT$19,000，另收月費 NT$399/月；發票統編 91823882',
+      items: ['LINE電子名片(L3方案)', '名片＋追蹤＋跟進(CRM)', '簡易一頁式網站', '客製化專屬網域', '潛在客群追蹤儀表板', '名單管理・標籤・未回覆提醒・自動跟進'] }
+  };
+  var CIRCLED = ['①', '②', '③', '④', '⑤', '⑥'];
+  var TOTAL_ROWS = 12;
+
+  function termsFor(planName) {
+    return [
+      ['服務範圍', '本報價為 ' + planName + '，包含 LINE 電子名片設計製作 1 式（名片＋追蹤）、一頁式網站 1 頁、客製化專屬網域設定 1 組、潛在客群追蹤儀表板 1 式。未列項目（如多頁網站、文案撰寫、攝影、廣告投放等）另行報價。'],
+      ['報價與發票', '本報價為含稅價（含 5% 營業稅），由台創創意事業開立統一發票；需三聯式發票者，請提供抬頭及統一編號。本報價自報價日起 14 日內有效。'],
+      ['合作成立', '客戶於本報價單簽章回傳並支付訂金後，即視為雙方確認合作，並依本條款履行。'],
+      ['付款方式', '簽章回傳時支付訂金 50%，驗收完成後 7 日內付清尾款 50%。匯款資訊：第一銀行 金城分行 (007-6076)，戶名：台創創意事業，帳號：607-10-051011。'],
+      ['時程與素材', '客戶於簽章後提供商標、照片、聯絡資訊及文字等素材；本公司於素材備齊後 5 個工作天內提交初稿。因素材提供延遲致時程順延者，不視為本公司延誤。'],
+      ['修改次數', '初稿提交後含 3 次修改；超過次數者每次加收 NT$500（含稅），方向性重做或新增區塊另行報價。'],
+      ['驗收與保固', '成品上線後，客戶應於 7 日內確認，屆期未提出具體修改意見者，視為驗收完成。驗收後 3 個月內，程式錯誤或功能異常免費修正（不含內容更動或改版）。'],
+      ['網域、主機與追蹤服務', '本方案之專屬網域、主機、潛在客群追蹤服務與儀表板維運，依本次優惠方案免收年費；本公司如調整服務方式，將於 30 日前通知。追蹤儀表板僅記錄點擊行為，不記錄達客電話或 Email，資料可隨時要求刪除。'],
+      ['第三方平台', 'LINE 電子名片依 LINE 平台規則運作。如因 LINE 或其他第三方平台的政策變更、功能調整或服務中斷而影響功能運作，本公司將盡力協助調整，但不負損害賠償責任；如需大幅改版，另行報價。'],
+      ['素材、智慧財產與個資', '客戶保證所提供之照片、肖像、商標及文字等素材具合法使用權，並已取得相關人員同意；如有第三人主張權利，由客戶負責。尾款付清後，成品由客戶使用；本公司得將成品作為作品案例展示，客戶如不同意請事先告知。客戶個人資料僅用於本案，並依個人資料保護法妥善保管。'],
+      ['取消', '本服務為客製化製作，開工後取消者，已付訂金不予退還。'],
+      ['爭議處理', '本合作以中華民國法律為準據法。如有爭議，雙方應先誠信協商；協商不成者，以臺灣臺北地方法院為第一審管轄法院。']
+    ];
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function money(n) { return 'NT$ ' + Number(n).toLocaleString('en-US'); }
+  function todayStr() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  function applyPlan() {
+    var p = PLANS[$('qPlan').value];
+    $('qProject').value = p.name;
+    $('qPrice').value = p.price;
+    $('qNote').value = p.note;
+  }
+
+  function render() {
+    var p = PLANS[$('qPlan').value];
+    var raw = $('qPrice').value;
+    var price = raw === '' ? 0 : Math.max(0, Number(raw) || 0);
+    var qty = 1, total = price * qty;
+
+    $('qpDate').textContent = $('qDate').value ? $('qDate').value.replace(/-/g, '.') : '';
+    $('qpNo').textContent = $('qNo').value;
+    $('qpTo').textContent = $('qTo').value;
+    $('qpContact').textContent = $('qContact').value;
+    $('qpProject').textContent = $('qProject').value;
+    $('qpAddr').textContent = $('qAddr').value;
+    $('qpNote').textContent = $('qNote').value;
+    $('qpTotal').textContent = money(total);
+    $('qPriceHint').textContent = price !== p.price ? '公定價 ' + money(p.price) + '，目前為特價／自訂價' : '公定價 ' + money(p.price);
+
+    var rows = '';
+    for (var i = 0; i < TOTAL_ROWS; i++) {
+      var it = p.items[i];
+      if (i === 0) {
+        rows += '<tr><td>' + CIRCLED[0] + '</td><td class="l">' + esc(it) + '</td><td></td><td>' + qty + '</td><td>式</td><td class="r">' + money(price) + '</td><td class="r">' + money(total) + '</td><td></td></tr>';
+      } else if (it) {
+        rows += '<tr><td>' + CIRCLED[i] + '</td><td class="l">' + esc(it) + '</td><td></td><td></td><td></td><td>-</td><td>-</td><td>已包含</td></tr>';
+      } else {
+        rows += '<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td>-</td><td></td></tr>';
+      }
+    }
+    $('qpRows').innerHTML = rows;
+
+    $('qpTerms').innerHTML = '<h3>【報價條款與說明】</h3>' + termsFor(p.name).map(function (t, i) {
+      return '<p>' + (i + 1) + '. <b>' + esc(t[0]) + '</b>：' + esc(t[1]) + '</p>';
+    }).join('');
+  }
+
+  $('qDate').value = todayStr();
+  applyPlan();
+  render();
+
+  $('qPlan').addEventListener('change', function () { applyPlan(); render(); });
+  ['qDate', 'qNo', 'qTo', 'qContact', 'qProject', 'qAddr', 'qPrice', 'qNote'].forEach(function (id) {
+    $(id).addEventListener('input', render);
+  });
+  $('qBtnPrint').addEventListener('click', function () { window.print(); });
 })();
 </script>
 </body>
