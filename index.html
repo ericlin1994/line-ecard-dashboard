@@ -166,6 +166,43 @@
     font-weight:600;background:var(--navy);color:#fff}
   .pillbtns button:active{opacity:.85}
 
+  /* ── L3：掃描名片建檔／名片客戶 ── */
+  .sc-warn{margin:10px 2px 0;font-size:12.5px;color:#8A5A1A;background:#FDEBD3;border-radius:10px;padding:8px 12px}
+  .sc-search{width:calc(100% - 28px);margin:12px 14px 0;font-size:14px;padding:9px 12px;
+    border:1px solid var(--line);border-radius:10px;font-family:inherit;background:#fff}
+  .crow .rt{max-width:42%;white-space:normal}
+  .crow .tx .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .due{color:#B3261E;font-weight:600}
+  .badge-w{display:inline-block;font-size:10.5px;font-weight:700;color:#8A5A1A;background:#FDEBD3;
+    border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:1px}
+  #scModal{position:fixed;inset:0;background:rgba(30,40,56,.55);z-index:50;display:none;
+    overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #scModal.open{display:block}
+  .sc-sheet{max-width:480px;margin:0 auto;min-height:100%;background:var(--beige);padding:18px 16px 40px}
+  .sc-sheet h2{margin:0 0 4px;font-size:17px}
+  .sc-status{background:#fff;border-radius:14px;padding:22px 16px;text-align:center;font-size:14.5px;
+    box-shadow:0 1px 2px rgba(37,48,67,.06)}
+  .sc-thumb{display:block;max-width:100%;max-height:170px;margin:8px auto 4px;border-radius:10px;
+    border:1px solid var(--line);background:#fff}
+  .sc-meta{font-size:11px;color:#7A8699;text-align:center;margin:0 0 6px}
+  .sc-local{background:#FDEBD3;color:#8A5A1A;border-radius:10px;padding:8px 12px;font-size:13px;
+    font-weight:600;margin:8px 0}
+  .sc-sheet label.f{display:block;font-size:12px;color:#5F6B7D;margin:11px 0 0}
+  .sc-sheet input[type=text],.sc-sheet input[type=email],.sc-sheet input[type=tel],
+  .sc-sheet input[type=date],.sc-sheet textarea{width:100%;font-size:15px;padding:9px 10px;
+    border:1px solid var(--line);border-radius:9px;margin-top:4px;font-family:inherit;background:#fff}
+  .sc-sheet textarea{min-height:64px;resize:vertical}
+  .sc-keep{display:flex;align-items:center;gap:8px;font-size:13px;margin:14px 0 0}
+  .sc-dup{background:#fff;border:2px solid var(--copper);border-radius:14px;padding:14px;margin-top:14px}
+  .sc-dup p{margin:0 0 10px;font-size:14px}
+  .sc-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .sc-btns button{flex:1;min-width:110px;border:0;border-radius:10px;padding:12px;font-size:14px;
+    font-weight:600;background:var(--navy);color:#fff}
+  .sc-btns button.alt{background:#F1EEE7;color:var(--navy)}
+  .sc-btns button.warn{background:#fff;color:#B3261E;border:1px solid #E7B9B5}
+  .sc-btns button[disabled]{opacity:.6}
+  .sc-err{color:#B3261E;font-size:13px;margin-top:8px}
+
   footer{
     text-align:center;font-size:11.5px;color:#9AA3B0;
     padding:28px 20px 8px;line-height:1.7;
@@ -206,6 +243,18 @@
       <p class="l3-sub">所有來過的人</p>
       <div class="card" id="l3list"></div>
     </section>
+    <section id="scanSec" style="display:none">
+      <div class="sec-h"><i class="bar"></i><span class="lb">掃描名片建檔</span></div>
+      <p class="l3-sub">拍下別人給你的紙本名片，自動辨識後建檔，你確認後才會存。</p>
+      <button id="scanBtn" class="l3btn l3-primary" style="margin-top:0">＋ 掃描名片建檔</button>
+      <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
+      <div id="scanWarn" class="sc-warn" style="display:none"></div>
+    </section>
+    <section id="ctSec" style="display:none">
+      <div class="sec-h"><i class="bar"></i><span class="lb">名片客戶（<span id="ctN">0</span>）</span></div>
+      <p class="l3-sub">掃描或手動建檔的客戶，可搜尋姓名／公司／電話</p>
+      <div class="card" id="ctCard"></div>
+    </section>
     <section>
       <div class="sec-h"><i class="bar"></i><span class="lb">名片成效</span></div>
       <p class="l3-sub">名片為你帶來多少詢問與成交</p>
@@ -238,8 +287,10 @@
     <div class="card" id="recent"></div>
   </section>
 
+  <div id="scModal"><div class="sc-sheet" id="scSheet"></div></div>
+
   <footer>
-    名片成效看板 · 本看板記錄訪客的 LINE 顯示名稱與點擊行為，以及名片頁被開啟的筆數與不重複來訪人數（以瀏覽器隨機代碼計算，不含個人資料），用於名片主人的客戶跟進。不記錄電話與 Email。<br>
+    名片成效看板 · 本看板記錄訪客的 LINE 顯示名稱與點擊行為，以及名片頁被開啟的筆數與不重複來訪人數（以瀏覽器隨機代碼計算，不含個人資料），用於名片主人的客戶跟進。名片建檔資料僅供帳號本人使用。<br>
     資料可隨時要求刪除
   </footer>
 </div>
@@ -533,11 +584,15 @@ function renderL3(d){
     if (d.tier !== 'L3'){ box.style.display = 'none'; L3 = null; return; }
     box.style.display = '';
     L3 = { slug: d.slug, crm: d.crm || {}, report: d.report, report_prev: d.report_prev,
-           visitors: (d.visitor_list || []).filter(v => !v.anon && v.name), openKey: null };
+           visitors: (d.visitor_list || []).filter(v => !v.anon && v.name), openKey: null,
+           contacts: Array.isArray(d.contacts) ? d.contacts : [], ocr_enabled: d.ocr_enabled === true,
+           ocr_quota: d.ocr_quota || null };
   }
   if (!L3) return;
   renderReport();
+  renderScan();
   const all = L3.visitors;
+  const dueC = ctDue();
   const todo = all.filter(v => (l3State(v.key).status || 'new') !== 'contacted')
     .sort((a, b) => (b.count || 0) - (a.count || 0) || (b.last_ts || 0) - (a.last_ts || 0));
   const rows = (arr, which) => {
@@ -548,15 +603,363 @@ function renderL3(d){
       h += `<div class="row more" data-more="${which}">${showAll ? '收合 ▴' : '顯示全部 ' + arr.length + ' 位 ▾'}</div>`;
     return h;
   };
-  document.getElementById('l3todo').innerHTML = todo.length
-    ? rows(todo, 'todo')
+  document.getElementById('l3todo').innerHTML = (todo.length || dueC.length)
+    ? dueC.map(c => ctRow(c, true)).join('') + rows(todo, 'todo')
     : '<div class="row"><div class="tx"><div class="t">沒有待跟進的訪客</div><div class="s">做得很好 👍</div></div></div>';
   document.getElementById('l3list').innerHTML = all.length
     ? rows(all.slice().sort((a, b) => (b.last_ts || 0) - (a.last_ts || 0)), 'list')
     : '<div class="row"><div class="tx"><div class="t">還沒有訪客名單</div></div></div>';
-  document.getElementById('l3todoN').textContent = todo.length;
+  document.getElementById('l3todoN').textContent = todo.length + dueC.length;
   document.getElementById('l3listN').textContent = all.length;
 }
+
+/* ═══ L3：掃描名片建檔（OCR）／名片客戶 ═══════════════════════════════
+   流程：選圖 → 前端壓縮 → POST /ocr（中繼同步轉發）→ 人工確認 → 查重 → POST /sync contactset */
+const SC_FIELDS = [['name', '姓名'], ['company', '公司'], ['title', '職稱'], ['phone', '電話'],
+                   ['mobile', '手機'], ['email', 'Email'], ['address', '地址'], ['website', '網站']];
+const SC_INPUT_TYPE = { phone: 'tel', mobile: 'tel', email: 'email' };
+const SC_ERR = {
+  ocr_disabled: '掃描建檔尚未開通，請聯絡服務提供者',
+  ocr_failed: '這張照片辨識失敗，可以重拍一次，或改用手動輸入',
+  forbidden: '看板未綁定，請從 LINE 重新開啟',
+  too_large: '照片太大，請重拍一次',
+  bad_image: '照片格式無法讀取，請重拍一次',
+  upstream_unavailable: '連線不穩，請再試一次',
+  net: '連線不穩，請再試一次',
+  timeout: '辨識逾時，請再試一次或改用手動輸入'
+};
+let SC = null;          // 目前開啟的確認／編輯畫面狀態
+let CT_Q = '', CT_TAG = '';
+
+function postJson(path, payload, ms){
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms || 30000);
+  return fetch(api(path), {
+    method: 'POST', signal: ctl.signal,
+    headers: {'Content-Type': 'text/plain;charset=utf-8'},   // 避開 CORS preflight
+    body: JSON.stringify(payload)
+  }).then(r => r.json()).then(j => { clearTimeout(t); return j; },
+    e => { clearTimeout(t); throw e; });
+}
+function digits(s){ return String(s || '').replace(/\D/g, ''); }
+function todayStr(){ return ymd(Date.now()); }
+
+/* 圖片壓縮：長邊 ≤1600、JPEG 0.85；仍 ≥1MB 則 0.7→0.6，再不行縮小尺寸重試 */
+function scLoadImg(file){
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(u); res(im); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); };
+    im.src = u;
+  });
+}
+function scToBlob(cv, q){ return new Promise(r => cv.toBlob(r, 'image/jpeg', q)); }
+async function scCompress(file){
+  const im = await scLoadImg(file);
+  const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+  const w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
+  let scale = 1, blob = null;
+  for (let round = 0; round < 4; round++){
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(w * scale)); cv.height = Math.max(1, Math.round(h * scale));
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(im, 0, 0, cv.width, cv.height);
+    for (const q of [0.85, 0.7, 0.6]){
+      blob = await scToBlob(cv, q);
+      if (blob && blob.size < 1048576) return blob;
+    }
+    scale *= 0.8;
+  }
+  return blob;
+}
+function blobB64(blob){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(String(fr.result).replace(/^data:[^,]*,/, ''));
+    fr.onerror = () => rej(new Error('read'));
+    fr.readAsDataURL(blob);
+  });
+}
+function kb(n){ return n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.round(n / 1024) + ' KB'; }
+
+/* 入口按鈕／額度提示 */
+function renderScan(){
+  const on = !!(L3 && L3.ocr_enabled);
+  document.getElementById('scanSec').style.display = on ? '' : 'none';
+  document.getElementById('ctSec').style.display = (on || (L3 && L3.contacts.length)) ? '' : 'none';
+  const q = L3 && L3.ocr_quota, w = document.getElementById('scanWarn');
+  if (on && q && q.warn === true){
+    w.style.display = '';
+    w.textContent = '本月 OCR 用量接近免費上限（' + q.used + '/' + q.limit + '）';
+  } else w.style.display = 'none';
+  renderContacts();
+}
+
+/* 名片客戶名單：搜尋（姓名／公司／電話）＋標籤篩選 */
+function ctDue(){
+  const t = todayStr();
+  return (L3 ? L3.contacts : []).filter(c => c.next_follow && c.next_follow <= t)
+    .sort((a, b) => a.next_follow < b.next_follow ? -1 : 1);
+}
+function ctRow(c, showDue){
+  const t = todayStr();
+  const tags = (c.tags || []).map(x => `<span class="chip on">${esc(x)}</span>`).join('');
+  const sub = [c.company, c.title].filter(Boolean).join(' · ');
+  const contact = [c.mobile || c.phone, c.email].filter(Boolean).join(' · ');
+  let fl = '';
+  if (c.next_follow){
+    const over = c.next_follow <= t;
+    fl = `<b class="${over ? 'due' : ''}">${over ? (c.next_follow < t ? '已逾期 ' : '今天 ') : '跟進 '}${esc(c.next_follow.slice(5))}</b>`;
+  }
+  return `
+    <div class="row vis crow" data-cid="${esc(c.cid)}">
+      ${l3Av({name: c.name || c.company || '?'})}
+      <div class="tx">
+        <div class="t">${esc(c.name || '（未填姓名）')}${showDue ? ' <span class="status new">待跟進</span>' : ''}</div>
+        <div class="s">${esc(sub || '—')}</div>
+        <div class="s">${esc(contact || '—')}</div>
+        <div class="row2">${tags}</div>
+      </div>
+      <div class="rt">${fl || '<span style="color:#A0AAB8">未排跟進</span>'}</div>
+    </div>`;
+}
+function renderContacts(){
+  if (!L3) return;
+  const card = document.getElementById('ctCard');
+  const all = L3.contacts;
+  document.getElementById('ctN').textContent = all.length;
+  const q = CT_Q.trim().toLowerCase(), qd = digits(CT_Q);
+  const shown = all.filter(c => {
+    if (CT_TAG && (c.tags || []).indexOf(CT_TAG) < 0) return false;
+    if (!q) return true;
+    if ((c.name || '').toLowerCase().indexOf(q) >= 0 || (c.company || '').toLowerCase().indexOf(q) >= 0) return true;
+    return qd.length >= 2 && (digits(c.phone).indexOf(qd) >= 0 || digits(c.mobile).indexOf(qd) >= 0);
+  });
+  const tagSet = {};
+  all.forEach(c => (c.tags || []).forEach(t => { tagSet[t] = (tagSet[t] || 0) + 1; }));
+  const tagChips = Object.keys(tagSet).map(t =>
+    `<span class="chip ${CT_TAG === t ? 'on' : 'off'}" data-ctfilter="${esc(t)}">${esc(t)}（${tagSet[t]}）</span>`).join('');
+  const focus = document.activeElement && document.activeElement.id === 'ctSearch';
+  card.innerHTML =
+    `<input id="ctSearch" class="sc-search" type="search" placeholder="搜尋姓名／公司／電話" value="${esc(CT_Q)}">` +
+    (tagChips ? `<div class="row2" style="padding:6px 14px 0">${tagChips}</div>` : '') +
+    (shown.length ? shown.map(c => ctRow(c, false)).join('')
+      : `<div class="row"><div class="tx"><div class="t">${all.length ? '沒有符合的名片客戶' : '還沒有名片客戶'}</div>` +
+        `<div class="s">${all.length ? '換個關鍵字或取消標籤篩選' : '按上方「掃描名片建檔」新增第一筆'}</div></div></div>`);
+  if (focus){
+    const el = document.getElementById('ctSearch');
+    el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+  }
+}
+
+/* 確認／編輯畫面 */
+function scOpen(){ document.getElementById('scModal').classList.add('open'); document.body.style.overflow = 'hidden'; }
+function scClose(){
+  document.getElementById('scModal').classList.remove('open'); document.body.style.overflow = '';
+  SC = null;
+}
+function scSheet(html){ const s = document.getElementById('scSheet'); s.innerHTML = html; }
+function scStatusView(msg, sub){
+  scSheet(`<h2>掃描名片建檔</h2><div class="sc-status" id="scStatus">${esc(msg)}${sub ? `<div class="sc-meta">${esc(sub)}</div>` : ''}</div>`);
+}
+function scErrView(code){
+  scSheet(`<h2>掃描名片建檔</h2>
+    <div class="sc-status"><div style="color:#B3261E;font-weight:600">${esc(SC_ERR[code] || '辨識失敗（' + esc(code) + '）')}</div></div>
+    <div class="sc-btns"><button data-sc="retry">重新拍照</button><button class="alt" data-sc="manual">改用手動輸入</button>
+    <button class="alt" data-sc="close">取消</button></div>`);
+}
+function scBlank(){
+  return { cid: '', vals: {name:'', company:'', title:'', phone:'', mobile:'', email:'', address:'', website:''},
+           tags: [], note: '', follow: '', keep: false, engine: '', img: '', sizes: null, stage: 'form', src: 'manual' };
+}
+function scForm(){
+  const s = SC, ed = !!s.cid;
+  const fields = SC_FIELDS.map(([k, lb]) => `
+    <label class="f">${lb}${k === 'name' && s.src === 'ocr' ? '<span class="badge-w">請核對</span>' : ''}
+      <input type="${SC_INPUT_TYPE[k] || 'text'}" data-f="${k}" value="${esc(s.vals[k])}" autocomplete="off"></label>`).join('');
+  const tagList = L3_TAGS.concat(s.tags.filter(t => L3_TAGS.indexOf(t) < 0));
+  const chips = tagList.map(t =>
+    `<span class="chip ${s.tags.indexOf(t) >= 0 ? 'on' : 'off'}" data-ctag="${esc(t)}">${esc(t)}</span>`).join('');
+  const meta = s.sizes ? `圖片壓縮：${kb(s.sizes[0])} → ${kb(s.sizes[1])}` : '';
+  scSheet(`
+    <h2>${ed ? '編輯名片客戶' : (s.src === 'ocr' ? '請確認辨識結果' : '手動新增名片客戶')}</h2>
+    ${s.engine === 'local' ? '<div class="sc-local">本機辨識，請仔細核對</div>' : ''}
+    ${s.src === 'ocr' ? '<p class="l3-sub">辨識結果可能有誤，尤其是姓名。辨識不到的欄位已留空，請自行補上。</p>' : ''}
+    ${s.img ? `<img class="sc-thumb" src="${esc(s.img)}" alt="原始名片">` : ''}
+    ${meta ? `<p class="sc-meta">${esc(meta)}</p>` : ''}
+    ${fields}
+    <label class="f">標籤（點一下切換）</label>
+    <div class="row2">${chips}</div>
+    <label class="f">備註（200 字內）
+      <textarea data-f="note" maxlength="200" placeholder="例如：展場認識，想了解方案">${esc(s.note)}</textarea></label>
+    <label class="f">下次跟進日期
+      <input type="date" data-f="follow" value="${esc(s.follow)}"></label>
+    ${s.src === 'ocr' ? `<label class="sc-keep"><input type="checkbox" data-keep ${s.keep ? 'checked' : ''}> 保留原圖（預設不保存照片）</label>` : ''}
+    <div class="sc-err" id="scErr"></div>
+    <div class="sc-btns">
+      <button data-sc="save" id="scSave">${ed ? '儲存修改' : '確認建檔'}</button>
+      <button class="alt" data-sc="close">取消</button>
+      ${ed ? '<button class="warn" data-sc="del">刪除</button>' : ''}
+    </div>`);
+}
+function scDupView(dup){
+  const n = dup.name || dup.company || '（未填姓名）';
+  const el = document.getElementById('scSheet');
+  const old = el.querySelector('.sc-dup'); if (old) old.remove();
+  const box = document.createElement('div');
+  box.className = 'sc-dup';
+  box.innerHTML = `<p><b>電話或 Email 與既有客戶「${esc(n)}」相同。</b><br>要更新舊資料，還是另外新增一筆？</p>
+    <div class="sc-btns" style="margin-top:0"><button data-sc="save-update" data-cid="${esc(dup.cid)}">更新舊資料</button>
+    <button class="alt" data-sc="save-new">新增一筆</button><button class="alt" data-sc="dup-cancel">返回修改</button></div>`;
+  el.appendChild(box);
+  box.scrollIntoView({block: 'center'});
+}
+
+/* 查重：電話（市話／手機）或 Email 相同才算 */
+function scFindDup(vals){
+  const ph = [vals.phone, vals.mobile].map(digits).filter(d => d.length >= 6);
+  const em = String(vals.email || '').trim().toLowerCase();
+  return L3.contacts.find(c => {
+    if (SC.cid && c.cid === SC.cid) return false;
+    if (em && String(c.email || '').trim().toLowerCase() === em) return true;
+    return [c.phone, c.mobile].map(digits).some(d => d.length >= 6 && ph.indexOf(d) >= 0);
+  });
+}
+function scPatchFrom(s, forUpdateOf){
+  const p = {};
+  SC_FIELDS.forEach(([k]) => { const v = String(s.vals[k] || '').trim(); if (!forUpdateOf || v) p[k] = v; });
+  let tags = s.tags.slice();
+  if (forUpdateOf) tags = Array.from(new Set((forUpdateOf.tags || []).concat(tags)));   // 更新舊資料：標籤合併，不洗掉舊的
+  if (!forUpdateOf || tags.length) p.tags = tags;
+  if (!forUpdateOf || s.note.trim()) p.note = s.note.trim();
+  if (!forUpdateOf || s.follow) p.next_follow = s.follow;
+  return p;
+}
+function scApplySaved(c){
+  const i = L3.contacts.findIndex(x => x.cid === c.cid);
+  if (i >= 0) L3.contacts[i] = c; else L3.contacts.unshift(c);
+}
+async function scSave(mode, cid){
+  const s = SC;
+  const btns = document.querySelectorAll('#scSheet [data-sc^="save"]');
+  const err = document.getElementById('scErr');
+  if (!s.cid && !s.vals.name.trim() && !s.vals.company.trim() && !s.vals.phone.trim() && !s.vals.mobile.trim() && !s.vals.email.trim()){
+    err.textContent = '至少要填姓名、公司、電話或 Email 其中一項'; return;
+  }
+  if (!s.cid && !mode){                        // 第一次按確認：先查重
+    const dup = scFindDup(s.vals);
+    if (dup){ scDupView(dup); return; }
+  }
+  let target = s.cid, patch;
+  if (mode === 'update'){ target = cid; patch = scPatchFrom(s, L3.contacts.find(c => c.cid === cid) || {}); }
+  else patch = scPatchFrom(s, null);
+  if (!target) patch.src = s.src === 'ocr' ? 'ocr' : 'manual';
+  btns.forEach(b => { b.disabled = true; });
+  if (err) err.textContent = '儲存中…';
+  // 勾「保留原圖」：存檔時呼叫 contactimg（只存圖，不 OCR、不計額度）取 image_url；不勾則不帶 image_url
+  let imageUrl = '';
+  if (s.keep && s.b64){
+    try {
+      const k = await postJson('/sync', {action: 'contactimg', uid: UID, slug: L3.slug, image_b64: s.b64, mime: 'image/jpeg'}, 40000);
+      if (k && k.ok && k.image_url) imageUrl = k.image_url;
+    } catch (e) { /* 原圖保存失敗不擋建檔 */ }
+  }
+  try {
+    const r = await postJson('/sync', Object.assign({action: 'contactset', uid: UID, slug: L3.slug}, target ? {cid: target} : {},
+      imageUrl ? {image_url: imageUrl} : {}, {patch: patch}), 30000);
+    if (r && r.ok && r.contact){ scApplySaved(r.contact); scClose(); renderL3(); return; }
+    btns.forEach(b => { b.disabled = false; });
+    err.textContent = '儲存失敗：' + ((r && r.error) || '未知錯誤');
+  } catch (e) {
+    btns.forEach(b => { b.disabled = false; });
+    err.textContent = '連線不穩，儲存失敗，請再試一次';
+  }
+}
+async function scDelete(){
+  if (!SC || !SC.cid || !confirm('確定要刪除這位名片客戶嗎？')) return;
+  const err = document.getElementById('scErr');
+  try {
+    const r = await postJson('/sync', {action: 'contactdel', uid: UID, slug: L3.slug, cid: SC.cid}, 30000);
+    if (r && r.ok){ L3.contacts = L3.contacts.filter(c => c.cid !== SC.cid); scClose(); renderL3(); return; }
+    err.textContent = '刪除失敗：' + ((r && r.error) || '未知錯誤');
+  } catch (e) { err.textContent = '連線不穩，刪除失敗'; }
+}
+function scManual(){ SC = Object.assign(scBlank(), {src: 'manual'}); scOpen(); scForm(); }
+function scEdit(cid){
+  const c = L3.contacts.find(x => x.cid === cid); if (!c) return;
+  SC = Object.assign(scBlank(), {cid: c.cid, src: 'manual', tags: (c.tags || []).slice(), note: c.note || '', follow: c.next_follow || ''});
+  SC_FIELDS.forEach(([k]) => { SC.vals[k] = c[k] || ''; });
+  scOpen(); scForm();
+}
+async function scRun(file){
+  SC = Object.assign(scBlank(), {src: 'ocr', stage: 'busy'});
+  const mine = SC;
+  scOpen();
+  try {
+    scStatusView('壓縮圖片中…');
+    const blob = await scCompress(file);
+    if (!blob) throw new Error('compress');
+    mine.sizes = [file.size, blob.size];
+    mine.img = URL.createObjectURL(blob);
+    mine.b64 = await blobB64(blob);
+    scStatusView('辨識中…（約 2–10 秒，請稍候）', '圖片已壓縮 ' + kb(file.size) + ' → ' + kb(blob.size));
+    let r;
+    try { r = await postJson('/ocr', {action: 'ocr', uid: UID, slug: L3.slug, image_b64: mine.b64, mime: 'image/jpeg', keep: false}, 40000); }
+    catch (e) { if (SC === mine) scErrView(e && e.name === 'AbortError' ? 'timeout' : 'net'); return; }
+    if (SC !== mine) return;                     // 使用者已取消
+    if (!r || !r.ok){ scErrView((r && r.error) || 'ocr_failed'); return; }
+    mine.engine = r.engine || '';
+    SC_FIELDS.forEach(([k]) => { mine.vals[k] = String((r.fields && r.fields[k]) || ''); });   // 不猜、不補
+    if (r.quota && L3.ocr_quota) L3.ocr_quota = Object.assign({}, L3.ocr_quota, r.quota);
+    renderScan();
+    scForm();
+  } catch (e) {
+    if (SC === mine) scErrView('bad_image');
+  }
+}
+
+document.addEventListener('click', function (e){
+  if (e.target.closest('#scanBtn')){ document.getElementById('scanFile').value = ''; document.getElementById('scanFile').click(); return; }
+  const tf = e.target.closest('[data-ctfilter]');
+  if (tf){ const t = tf.getAttribute('data-ctfilter'); CT_TAG = CT_TAG === t ? '' : t; renderContacts(); return; }
+  const cr = e.target.closest('.crow');
+  if (cr && L3){ scEdit(cr.getAttribute('data-cid')); return; }
+  if (!SC) return;
+  const ct = e.target.closest('#scSheet [data-ctag]');
+  if (ct){
+    const t = ct.getAttribute('data-ctag'), i = SC.tags.indexOf(t);
+    if (i >= 0) SC.tags.splice(i, 1); else if (SC.tags.length < 8) SC.tags.push(t);
+    ct.classList.toggle('on'); ct.classList.toggle('off');
+    return;
+  }
+  const b = e.target.closest('#scSheet [data-sc]');
+  if (!b) return;
+  const a = b.getAttribute('data-sc');
+  if (a === 'close') scClose();
+  else if (a === 'retry'){ scClose(); document.getElementById('scanFile').value = ''; document.getElementById('scanFile').click(); }
+  else if (a === 'manual') scManual();
+  else if (a === 'save') scSave();
+  else if (a === 'save-new') scSave('new');
+  else if (a === 'save-update') scSave('update', b.getAttribute('data-cid'));
+  else if (a === 'dup-cancel'){ const d = document.querySelector('#scSheet .sc-dup'); if (d) d.remove(); }
+  else if (a === 'del') scDelete();
+});
+document.addEventListener('input', function (e){
+  const t = e.target;
+  if (t.id === 'ctSearch'){ CT_Q = t.value; renderContacts(); return; }
+  if (!SC) return;
+  if (t.hasAttribute('data-keep')){ SC.keep = t.checked; return; }
+  const f = t.getAttribute && t.getAttribute('data-f');
+  if (!f) return;
+  if (f === 'note') SC.note = t.value;
+  else if (f === 'follow') SC.follow = t.value;
+  else SC.vals[f] = t.value;
+});
+document.addEventListener('change', function (e){
+  if (e.target.id === 'scanFile' && e.target.files && e.target.files[0]) scRun(e.target.files[0]);
+  else if (SC && e.target.hasAttribute && e.target.hasAttribute('data-keep')) SC.keep = e.target.checked;
+});
 
 function l3Set(key, patch, done){
   // 樂觀更新：API 走 Cloudflare 中繼，POST 是非同步轉送（回應固定 {ok:true}，不含結果）
