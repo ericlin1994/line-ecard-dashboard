@@ -203,6 +203,13 @@
   .sc-btns button.warn{background:#fff;color:#B3261E;border:1px solid #E7B9B5}
   .sc-btns button[disabled]{opacity:.6}
   .sc-err{color:#B3261E;font-size:13px;margin-top:8px}
+  .sc-imgbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#F1EEE7;color:#5F6B7D;
+    border-radius:10px;padding:8px 10px;margin:12px 14px 0;font-size:12px}
+  .sc-imgbar .tx{flex:1;min-width:140px}
+  .sc-imgbar button{border:0;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:600;
+    background:var(--navy);color:#fff}
+  .sc-imgbar button.x{background:transparent;color:#7A8699;font-size:16px;padding:2px 8px;line-height:1}
+  .sc-imgbar .msg{flex-basis:100%;color:#8A5A1A;font-size:12px}
 
   footer{
     text-align:center;font-size:11.5px;color:#9AA3B0;
@@ -232,6 +239,7 @@
 
   <!-- L3：名單／標籤／待跟進／推播（僅 tier=L3 顯示；L2 客戶看不到） -->
   <div id="l3" style="display:none">
+    <div id="scImgBar"></div>
     <section>
       <div class="sec-h"><i class="bar"></i><span class="lb">今天建議聯絡（<span id="l3todoN">0</span>）</span></div>
       <p class="l3-sub">依意圖排序，點一下可標籤／備註／排跟進</p>
@@ -590,6 +598,7 @@ function renderL3(d){
            ocr_quota: d.ocr_quota || null };
   }
   if (!L3) return;
+  renderImgBar();
   renderReport();
   renderScan();
   const all = L3.visitors;
@@ -754,6 +763,47 @@ function renderContacts(){
   }
 }
 
+/* 存檔後：把剛掃的原圖存進相簿（Web Share API；不支援則下載） */
+let LAST_SCAN = null;   // { b64, mime, msg }，只存記憶體
+function scB64ToBlob(b64, mime){
+  const bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
+  for (let i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+  return new Blob([u8], { type: mime || 'image/jpeg' });
+}
+async function saveScanImage(b64, mime){
+  if (!b64) return 'failed';
+  try {
+    const blob = scB64ToBlob(b64, mime);
+    const file = new File([blob], 'card.jpg', { type: mime || 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })){
+      await navigator.share({ files: [file], title: '名片原圖' });
+      return 'shared';
+    }
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url; a.download = 'card.jpg';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    return 'download';
+  } catch (e) {
+    return e && e.name === 'AbortError' ? 'cancelled' : 'failed';
+  }
+}
+function renderImgBar(){
+  const el = document.getElementById('scImgBar');
+  if (!el) return;
+  if (!LAST_SCAN){ el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="sc-imgbar"><span class="tx">原圖還在（關掉頁面就沒了）</span>` +
+    `<button data-saveimg>儲存原圖到相簿</button><button class="x" data-hidebar aria-label="關閉">×</button>` +
+    (LAST_SCAN.msg ? `<div class="msg">${esc(LAST_SCAN.msg)}</div>` : '') + `</div>`;
+}
+const SC_IMG_MSG = {
+  shared: '已開啟分享面板，請選「儲存影像」',
+  download: '這個瀏覽器不支援存相簿，已改成下載（存在「檔案」裡）',
+  cancelled: '',
+  failed: '這個瀏覽器不支援存相簿。若在 LINE 內開，請改用 Safari／Chrome 開啟這個看板再試'
+};
+
 /* 確認／編輯畫面 */
 function scOpen(){ document.getElementById('scModal').classList.add('open'); document.body.style.overflow = 'hidden'; }
 function scClose(){
@@ -869,7 +919,11 @@ async function scSave(mode, cid){
   try {
     const r = await postJson('/sync', Object.assign({action: 'contactset', uid: UID, slug: L3.slug}, target ? {cid: target} : {},
       imageUrl ? {image_url: imageUrl} : {}, {patch: patch}), 30000);
-    if (r && r.ok && r.contact){ scApplySaved(r.contact); scClose(); renderL3(); return; }
+    if (r && r.ok && r.contact){
+      scApplySaved(r.contact);
+      if (s.src === 'ocr' && s.b64) LAST_SCAN = { b64: s.b64, mime: 'image/jpeg', msg: '' };   // 留在記憶體，供存相簿
+      scClose(); renderL3(); return;
+    }
     btns.forEach(b => { b.disabled = false; });
     err.textContent = '儲存失敗：' + ((r && r.error) || '未知錯誤');
   } catch (e) {
@@ -921,7 +975,14 @@ async function scRun(file){
   }
 }
 
-document.addEventListener('click', function (e){
+document.addEventListener('click', async function (e){
+  if (e.target.closest('[data-hidebar]')){ LAST_SCAN = null; renderImgBar(); return; }
+  if (e.target.closest('[data-saveimg]')){
+    const cur = LAST_SCAN; if (!cur) return;
+    const res = await saveScanImage(cur.b64, cur.mime);
+    if (LAST_SCAN === cur){ cur.msg = SC_IMG_MSG[res] || ''; renderImgBar(); }
+    return;
+  }
   if (e.target.closest('#scanBtn')){ document.getElementById('scanFile').value = ''; document.getElementById('scanFile').click(); return; }
   const tf = e.target.closest('[data-ctfilter]');
   if (tf){ const t = tf.getAttribute('data-ctfilter'); CT_TAG = CT_TAG === t ? '' : t; renderContacts(); return; }
