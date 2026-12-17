@@ -6,166 +6,39 @@
 <title>名片成效</title>
 <style>
   :root{
-    --navy:#253043; --navy-d:#1E2838; --navy-3:#33415C;
-    --copper:#C4835A; --copper-l:#DFA77C;
-    --beige:#F5F1E8; --white:#fff; --muted:#A0AAB8;
-    --line:#E4DED1; --ink:#253043;
+    --navy:#253043; --navy-2:#2E3B52; --navy-3:#33415C; --navy-line:#3A4862;
+    --copper:#C4835A; --copper-l:#DFA77C; --copper-ink:#985C36;
+    --beige:#F5F1E8; --sand:#ECE6D9; --paper:#fff; --line:#E6E0D3; --muted:#A0AAB8;
+    --ink:#253043; --ink-2:#4F5B6E; --ink-3:#5F6B7D;
+    --ok-bg:#DCEFE0; --ok:#2E6B3E; --warn-bg:#FDEBD3; --warn:#8A5A1A; --bad:#B3261E;
+    --r-lg:20px; --r-md:14px; --r-sm:10px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
-  body{
-    background:var(--beige); color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",
-                "PingFang TC","Microsoft JhengHei",sans-serif;
-    font-size:15px; line-height:1.6; padding-bottom:40px;
-  }
+  body{background:var(--beige);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    font-size:15px;line-height:1.55;padding-bottom:28px}
   .wrap{max-width:480px;margin:0 auto}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  button{font:inherit;color:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--copper);outline-offset:2px;border-radius:6px}
+  [hidden]{display:none!important}
 
-  /* ── 標頭 ── */
-  header{
-    background:var(--navy); color:#fff;
-    padding:26px 22px 30px;
-    border-radius:0 0 26px 26px;
-  }
-  .who{font-size:12.5px;color:var(--muted);letter-spacing:.04em}
-  .who b{color:var(--copper-l);font-weight:600}
-  h1{margin:12px 0 4px;font-size:19px;font-weight:600;letter-spacing:.01em}
-  .lead{margin:0;font-size:13px;color:#C9D2DE}
-
-  /* 主數字 */
-  .hero-line{margin:18px 0 2px;font-size:15px;color:#C9D2DE}
-  .hero-line b{
-    font-size:20px;font-weight:700;color:var(--copper-l);
-    font-variant-numeric:tabular-nums;margin:0 2px;
-  }
-  .hero-sub{font-size:12.5px;color:var(--muted);margin:0}
-  .sub-stats{display:flex;gap:10px;margin:14px 0 10px}
-  .sub-stat{
-    flex:1;display:flex;align-items:baseline;gap:7px;
-    background:var(--navy-3);border-radius:14px;padding:10px 14px;
-  }
-  .sub-stat b{
-    font-size:24px;line-height:1;font-weight:700;color:var(--copper-l);
-    font-variant-numeric:tabular-nums;
-  }
-  .sub-stat span{font-size:12.5px;color:#C9D2DE}
-
-  /* ── 卡片 ── */
-  section{padding:0 16px;margin-top:18px}
-  .card{
-    background:#fff;border-radius:18px;padding:4px 0;
-    box-shadow:0 1px 2px rgba(37,48,67,.06),0 6px 18px rgba(37,48,67,.05);
-  }
-  .row{
-    display:flex;align-items:center;gap:14px;
-    padding:15px 18px;border-bottom:1px solid var(--line);
-  }
-  .row:last-child{border-bottom:0}
-  .row .ic{
-    width:38px;height:38px;flex:0 0 38px;border-radius:11px;
-    background:#F3EFE6;display:flex;align-items:center;justify-content:center;
-    font-size:17px;
-  }
-  .row .tx{flex:1;min-width:0}
-  .row .tx .t{font-size:14.5px;font-weight:600}
-  .row .tx .s{font-size:12.5px;color:#7A8699;margin-top:1px}
-  .row .n{
-    font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;
-    color:var(--navy);letter-spacing:-.01em;
-  }
-  .row .n small{font-size:11.5px;font-weight:500;color:var(--muted);margin-left:2px}
-
-  /* ── 訪客清單 ── */
-  .vis .av{
-    width:40px;height:40px;flex:0 0 40px;border-radius:50%;overflow:hidden;
-    background:#9AA3B0;color:#fff;display:flex;align-items:center;justify-content:center;
-    font-size:17px;font-weight:700;
-  }
-  .vis .av img{width:100%;height:100%;object-fit:cover;display:block}
-  .vis .tx .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .vis .tx .s{line-height:1.4}
-  .vis .rt{text-align:right;flex:0 0 auto;font-size:12px;color:#5F6B7D;white-space:nowrap}
-  .vis .rt b{display:block;font-weight:500;color:var(--navy);margin-top:2px}
-
-  /* ── 標題條 ── */
-  .sec-h{
-    display:flex;align-items:center;gap:9px;
-    margin:26px 0 9px;padding:0 2px;
-  }
-  .sec-h .bar{width:3px;height:15px;background:var(--copper);border-radius:2px}
-  .sec-h .lb{font-size:12.5px;font-weight:600;letter-spacing:.06em;color:#6B7789}
-  .sec-h{cursor:pointer;user-select:none;-webkit-user-select:none}
-  .sec-h .chev{margin-left:auto;font-size:12.5px;color:#6B7789}
-  .sec-b.closed{display:none}
-  .row.more{
-    justify-content:center;text-align:center;
-    font-size:12.5px;color:var(--muted);cursor:pointer;
-    border-top:1px solid var(--line);margin-top:-1px;
-  }
-
-  /* ── 建議聯絡 ── */
-  .alert{
-    background:linear-gradient(180deg,#2C3A50,#253043);
-    border-radius:18px;padding:18px;color:#fff;
-  }
-  .alert .tag{
-    display:inline-block;font-size:11px;font-weight:600;letter-spacing:.05em;
-    color:#253043;background:var(--copper-l);border-radius:999px;
-    padding:3px 9px;margin-bottom:11px;
-  }
-  .alert .big{font-size:16px;font-weight:600;line-height:1.5;margin:0 0 6px}
-  .alert .big em{font-style:normal;color:var(--copper-l)}
-  .alert .sm{font-size:12.5px;color:#B9C4D2;margin:0}
-
-  /* ── 空狀態 ── */
-  .empty{
-    background:#fff;border-radius:18px;padding:34px 22px;text-align:center;
-    box-shadow:0 1px 2px rgba(37,48,67,.06),0 6px 18px rgba(37,48,67,.05);
-  }
-  .empty .e{font-size:30px;margin-bottom:10px}
-  .empty .t{font-size:15px;font-weight:600;margin:0 0 5px}
-  .empty .s{font-size:13px;color:#7A8699;margin:0}
-
-  /* ── 近期動態 ── */
-  .ev{display:flex;align-items:center;gap:11px;padding:11px 18px;border-bottom:1px solid var(--line)}
-  .ev:last-child{border-bottom:0}
-  .ev .dot{width:7px;height:7px;border-radius:50%;background:var(--copper);flex:0 0 7px}
-  .ev .w{flex:1;font-size:13.5px}
-  .ev .when{font-size:12px;color:#5F6B7D;white-space:nowrap}
-
-  .sub-note{font-size:11.5px;color:#5F6B7D;margin:9px 0 0;line-height:1.6}
-  header .sub-note{color:#9AA3B0}   /* 深底上的原色（對比已足） */
-
-  /* ── L3：名單／標籤／待跟進／推播 ── */
+/* ── L3：名單／標籤／待跟進／推播 ── */
   .chip{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;
     border-radius:999px;padding:2px 9px;margin:4px 5px 0 0;cursor:pointer;user-select:none}
   .chip.auto{background:#EEF2F7;color:#4A5A72}
   .chip.on{background:var(--copper);color:#fff}
   .chip.off{background:#F1EEE7;color:#6B7789}
   .l3-sub{font-size:12.5px;color:#5F6B7D;line-height:1.5;margin:0 2px 10px}
-  .l3-primary{margin-top:14px;background:var(--copper)}
-  .l3-link{display:block;margin:8px 0 0 auto;padding:8px 4px;border:0;background:none;
+    .l3-link{display:block;margin:8px 0 0 auto;padding:8px 4px;border:0;background:none;
     font-size:13px;font-weight:600;color:var(--navy);text-decoration:underline;text-underline-offset:3px}
   .l3-link[disabled]{opacity:.7}
   .row2{display:flex;flex-wrap:wrap;margin-top:2px}
   .status{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;vertical-align:1px}
   .status.new{background:#FDEBD3;color:#8A5A1A}
   .status.contacted{background:#DCEFE0;color:#2E6B3E}
-  .l3btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;
-    font-size:15px;font-weight:600;background:var(--navy);color:#fff;margin:0}
-  .l3btn:active{opacity:.85}
-  .l3btn[disabled]{opacity:.7}
-  .edit{margin:0 18px 14px;padding:12px 14px;background:#FAF8F3;border-radius:12px;
-    border:1px solid var(--line)}
-  .edit .lb{font-size:11.5px;color:#5F6B7D;display:block;margin:10px 0 0}
-  .edit .lb:first-child{margin-top:0}
-  .edit input{width:100%;font-size:14px;padding:9px 10px;border:1px solid var(--line);
-    border-radius:9px;margin-top:5px;font-family:inherit}
-  .pillbtns{display:flex;gap:8px;margin-top:12px}
-  .pillbtns button{flex:1;border:0;border-radius:10px;padding:10px;font-size:13.5px;
-    font-weight:600;background:var(--navy);color:#fff}
-  .pillbtns button:active{opacity:.85}
-
+    
   /* ── L3：掃描名片建檔／名片客戶 ── */
   .sc-warn{margin:10px 2px 0;font-size:12.5px;color:#8A5A1A;background:#FDEBD3;border-radius:10px;padding:8px 12px}
   .sc-search{width:calc(100% - 28px);margin:12px 14px 0;font-size:14px;padding:9px 12px;
@@ -211,11 +84,151 @@
   .sc-imgbar button.x{background:transparent;color:#7A8699;font-size:16px;padding:2px 8px;line-height:1}
   .sc-imgbar .msg{flex-basis:100%;color:#8A5A1A;font-size:12px}
 
-  footer{
-    text-align:center;font-size:11.5px;color:#9AA3B0;
-    padding:28px 20px 8px;line-height:1.7;
-  }
-  .skel{background:#EDE8DE;border-radius:6px;color:transparent}
+
+  /* ═══ 版面 v3（依「新版對照頁」第二版移植）═══ */
+  header{background:var(--navy);color:#fff;padding:22px 20px 20px;border-radius:0 0 28px 28px}
+  .ttl{font-size:14px;color:#C9D2DE;margin:0}
+  .hero{display:flex;align-items:flex-end;gap:10px;margin:6px 0 0}
+  .hero .big{font-size:68px;line-height:.95;font-weight:700;color:var(--copper-l);letter-spacing:-.03em}
+  .hero .cap{font-size:17px;font-weight:600;line-height:1.35;padding-bottom:6px}
+  .hero .cap small{display:block;font-size:12.5px;font-weight:400;color:#B9C4D2}
+  .hero-sub{font-size:13px;color:#C9D2DE;margin:8px 0 0}
+  .hero-sub:empty{display:none}
+  .faces{display:flex;align-items:center;margin:16px 0 0;min-height:40px}
+  .faces .av{width:38px;height:38px;flex:0 0 38px;margin-right:-8px;border:2px solid var(--navy);font-size:15px}
+  .faces .fm{margin-left:16px;font-size:13px;color:#C9D2DE}
+  .totals{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;border-top:1px solid var(--navy-line);padding-top:14px}
+  .totals div+div{border-left:1px solid var(--navy-line);padding-left:12px}
+  .totals b{display:block;font-size:22px;font-weight:700;line-height:1.1}
+  .totals span{font-size:12px;color:#B9C4D2}
+  header.mini{padding:16px 20px 16px;border-radius:0 0 22px 22px}
+  header.mini .hero .big{font-size:40px}
+  header.mini .hero .cap{font-size:15px;padding-bottom:3px}
+  header.mini .hd-x{display:none}
+  .howto{margin:12px 0 0;font-size:12px;color:#B9C4D2}
+  .howto summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px}
+  .howto summary::-webkit-details-marker{display:none}
+  .howto summary::after{content:"▾";font-size:10px}
+  .howto[open] summary::after{content:"▴"}
+  .howto p{margin:4px 0 0;line-height:1.6}
+  .lprog{color:#DDE4EE!important}
+  .skl{background:#E7E1D5}
+  header .skl{background:rgba(255,255,255,.16)}
+
+  .tabs{position:sticky;top:0;z-index:5;background:var(--beige);padding:12px 16px 8px}
+  .seg{display:flex;background:var(--sand);border-radius:12px;padding:3px;gap:3px}
+  .seg button{flex:1;min-height:40px;border:0;background:none;border-radius:10px;font-size:14px;font-weight:600;color:var(--ink-2);
+    display:flex;align-items:center;justify-content:center;gap:6px}
+  .seg button[aria-selected=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(37,48,67,.14)}
+  .seg .cnt{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--copper-ink);color:#fff;font-size:11.5px;line-height:20px}
+  .seg.sm button{min-height:36px;font-size:13.5px}
+
+  .sec{padding:0 16px;margin-top:22px}
+  .panel > .sec:first-child{margin-top:12px}
+  .sec-h{display:flex;align-items:baseline;gap:8px;margin:0 2px 10px}
+  .sec-h h2{margin:0;font-size:16px;font-weight:700}
+  .sec-h .aside{margin-left:auto;font-size:12.5px;color:var(--ink-3)}
+  .lead{margin:-4px 2px 10px;font-size:13px;color:var(--ink-3)}
+  .card{background:var(--paper);border-radius:var(--r-lg);box-shadow:0 1px 2px rgba(37,48,67,.06);padding:0}
+  .card + .card{margin-top:10px}
+
+  .row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:0;border-top:1px solid var(--line);min-height:56px}
+  .row:first-child{border-top:0}
+  .row.tap{cursor:pointer}
+  .row.tap:active{background:#FAF8F3}
+  .av{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;overflow:hidden}
+  .av img{width:100%;height:100%;object-fit:cover;display:block}
+  .tx{flex:1;min-width:0}
+  .tx .t{font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px;min-width:0}
+  .tx .t .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tx .s{font-size:13px;color:var(--ink-3);margin-top:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rt{text-align:right;flex:0 0 auto;font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+  .rt b{display:block;font-size:14px;color:var(--ink);font-weight:600;margin-top:0}
+  .rt .due,.due{color:var(--bad)}
+  .crow .rt{max-width:42%;white-space:normal}
+  .pill{font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap;flex:0 0 auto}
+  .pill.new{background:var(--warn-bg);color:var(--warn)}
+  .pill.done{background:var(--ok-bg);color:var(--ok)}
+  .pill.due{background:#F8DEDB;color:var(--bad)}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .tag{font-size:11.5px;font-weight:600;border-radius:6px;padding:1px 7px;background:#F3EADF;color:var(--copper-ink)}
+  .rv{font-size:12px;font-weight:700;color:var(--copper-ink)}
+  .row.more{justify-content:center;min-height:48px;font-size:13.5px;font-weight:600;color:var(--copper-ink);cursor:pointer;margin:0}
+
+  .callout{background:var(--navy);color:#fff;border-radius:var(--r-lg);padding:16px;margin-bottom:10px}
+  .callout p{margin:0;font-size:15.5px;font-weight:600;line-height:1.5}
+  .callout p em{font-style:normal;color:var(--copper-l)}
+  .callout small{display:block;margin-top:4px;font-size:12.5px;color:#B9C4D2;font-weight:400}
+  .goto{display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left;background:var(--navy);color:#fff;border-radius:var(--r-lg);padding:14px 16px;min-height:64px}
+  .goto .tx .s{color:#B9C4D2}
+  .goto .faces{margin:0;min-height:0}
+  .goto .arw{font-size:20px;color:var(--copper-l)}
+
+  .bar-row{display:grid;grid-template-columns:22px 1fr auto;column-gap:10px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
+  .bar-row:first-child{border-top:0}
+  .bar-row svg{width:20px;height:20px;stroke:var(--copper-ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .bar-row .lb{font-size:14px}
+  .bar-row .v{font-size:15px;font-weight:700;text-align:right;min-width:3ch}
+  .bar-row .track{grid-column:2 / 4;height:6px;border-radius:3px;background:#F1ECE2;margin-top:6px;overflow:hidden}
+  .bar-row .fill{height:100%;border-radius:3px;background:var(--copper)}
+
+  .ev{display:flex;gap:10px;align-items:baseline;padding:10px 16px;border-top:1px solid var(--line);font-size:14px}
+  .ev:first-child{border-top:0}
+  .ev i{width:7px;height:7px;border-radius:50%;background:var(--copper);flex:0 0 7px;transform:translateY(-1px)}
+  .ev .w{flex:1}
+  .ev .when{font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+
+  .actions{display:flex;gap:8px;margin:0 0 10px}
+  .btn{flex:1;min-height:46px;border-radius:var(--r-md);border:0;font-size:14.5px;font-weight:600;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;width:auto;margin:0}
+  .btn.primary{background:var(--copper-ink);color:#fff}
+  .btn.ghost{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+  .btn.full{display:flex;width:100%;margin-top:10px}
+  .btn[disabled]{opacity:.7}
+  .note{font-size:12.5px;color:var(--ink-3);margin:6px 2px 0}
+  .warnline{font-size:12.5px;color:var(--warn);background:var(--warn-bg);border-radius:var(--r-sm);padding:8px 12px;margin:0 0 10px}
+  .sc-warn{margin:0 0 10px}
+  .sc-search{display:block;width:calc(100% - 32px);margin:14px 16px 4px;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:#FCFBF8}
+
+  .chip{display:inline-flex;align-items:center;min-height:32px;border:0;border-radius:999px;padding:0 12px;margin:0;font-size:13px;font-weight:600;background:#F1ECE2;color:var(--ink-2);cursor:pointer;user-select:none}
+  .chip.on{background:var(--copper-ink);color:#fff}
+  .chip.off{background:#F1ECE2;color:var(--ink-2)}
+  .filter{display:flex;gap:6px;flex-wrap:wrap;padding:8px 16px 10px}
+
+  .edit{margin:0;padding:4px 16px 16px;background:#FAF8F3;border:0;border-top:1px dashed var(--line);border-radius:0}
+  .edit .lb{display:block;font-size:12.5px;color:var(--ink-3);margin:12px 0 6px}
+  .edit .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .edit input{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;margin-top:0}
+  .edit .actions{margin:14px 0 0}
+
+  .kpis{display:grid;grid-template-columns:1fr 1fr}
+  .kpi{padding:16px}
+  .kpi:nth-child(odd){border-right:1px solid var(--line)}
+  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+  .kpi .k{font-size:13px;color:var(--ink-3)}
+  .kpi .v{font-size:30px;font-weight:700;line-height:1.15}
+  .kpi .v small{font-size:14px;font-weight:600;margin-left:2px}
+  .kpi .d{font-size:12.5px;color:var(--ink-3)}
+  .kpi .d b{color:var(--ok);font-weight:600}
+  .kpi .d b.dn{color:var(--bad)}
+  .money{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px;border-top:1px solid var(--line)}
+  .money .v{font-size:20px;font-weight:700}
+  .funnel{padding:14px 16px 16px;border-top:1px solid var(--line)}
+  .funnel .f{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin-top:8px;font-size:13px}
+  .funnel .f:first-child{margin-top:0}
+  .funnel .f .bar{height:14px;border-radius:4px;background:var(--copper);min-width:4px}
+  .funnel .f:nth-child(1) .bar{background:#E3C3A9}
+  .funnel .f:nth-child(2) .bar{background:#D3A07B}
+  .funnel .f .n{text-align:right;font-weight:600}
+  .sub .row{align-items:flex-start}
+  .linkbtn{border:0;background:none;color:var(--bad);font-size:14px;font-weight:600;min-height:44px;padding:0 4px;font-family:inherit}
+  .linkbtn[disabled]{opacity:.7}
+
+  .state{background:var(--paper);border-radius:var(--r-lg);padding:28px 22px;text-align:center}
+  .state .t{font-size:16px;font-weight:700;margin:0 0 6px}
+  .state .s{font-size:13.5px;color:var(--ink-3);margin:0}
+  .state .btn{margin:16px auto 0;max-width:220px}
+
+  footer{font-size:12px;color:var(--ink-3);text-align:center;padding:26px 24px 0;line-height:1.7}
 </style>
 <style id="loadingCss">
 .skl{position:relative;overflow:hidden;background:#e9edf2;border-radius:6px;display:inline-block;min-height:1em;min-width:3ch;color:transparent!important}
@@ -231,87 +244,90 @@
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>誰對你有興趣</h1>
-    <p class="lead">有人點你的名片，這裡就會多一筆。你不用打字。</p>
-    <p class="hero-line" id="heroLine">本週有 <b id="wk">0</b> 個人點過你的名片</p>
-    <div class="sub-stats">
-      <div class="sub-stat"><b id="views">0</b><span>名片頁被開啟筆數</span></div>
-      <div class="sub-stat"><b id="pv">0</b><span>累計不重複來訪人數</span></div>
-    </div>
-    <p class="sub-note">上方「本週」為最近 7 天，下方兩格為累計。不重複來訪人數含未取得 LINE 身分的匿名裝置。</p>
+  <header id="hdr">
+    <p class="ttl">誰對你有興趣</p>
+    <div class="hero" id="heroLine"><span class="big num" id="wk">0</span><span class="cap">位看過你的名片<small>最近 7 天</small></span></div>
     <p class="hero-sub" id="wksub">載入中…</p>
+    <div class="faces hd-x" id="faces" aria-label="本週看過的人"></div>
+    <div class="totals num hd-x">
+      <div><b id="views">0</b><span>名片被打開</span></div>
+      <div><b id="pv">0</b><span>不重複訪客</span></div>
+      <div><b id="clk">0</b><span>按鈕被點</span></div>
+    </div>
+    <details class="howto hd-x"><summary>下面三格是從名片上線到現在的累計，怎麼算？</summary>
+      <p>「名片被打開」是頁面被開啟的筆數；「不重複訪客」以瀏覽器隨機代碼與 LINE 身分去重，含沒有登入 LINE 的匿名裝置；「按鈕被點」是名片上各按鈕的點擊總數。</p></details>
   </header>
 
-  <section id="subSec" style="display:none">
-    <div class="sec-h"><i class="bar"></i><span class="lb">訂閱</span></div>
-    <div class="card" id="subCard"></div>
-  </section>
+  <nav class="tabs" id="tabs" style="display:none"><div class="seg" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="visit">訪客</button>
+    <button role="tab" aria-selected="false" data-tab="crm">客戶<span class="cnt num" id="crmCnt" hidden>0</span></button>
+    <button role="tab" aria-selected="false" data-tab="report">成效</button></div></nav>
 
-  <!-- L3：名單／標籤／待跟進／推播（僅 tier=L3 顯示；L2 客戶看不到） -->
-  <div id="l3" style="display:none">
-    <div id="scImgBar"></div>
-    <section>
-      <div class="sec-h"><i class="bar"></i><span class="lb">今天建議聯絡（<span id="l3todoN">0</span>）</span></div>
-      <p class="l3-sub">依意圖排序，點一下可標籤／備註／排跟進</p>
-      <div class="card" id="l3todo"></div>
-      <button id="l3pushBtn" class="l3btn l3-primary">把今天要聯絡的名單推給我</button>
-      <p class="sub-note">按下後，這份名單會用 LINE 傳到你本人的「電子名片小幫手」。</p>
-    </section>
-    <section>
-      <div class="sec-h"><i class="bar"></i><span class="lb">客戶名單（<span id="l3listN">0</span>）</span></div>
-      <p class="l3-sub">所有來過的人</p>
-      <div class="card" id="l3list"></div>
-    </section>
-    <section id="scanSec" style="display:none">
-      <div class="sec-h"><i class="bar"></i><span class="lb">掃描名片建檔</span></div>
-      <p class="l3-sub">拍下別人給你的紙本名片，自動辨識後建檔，你確認後才會存。</p>
-      <button id="scanBtn" class="l3btn l3-primary" style="margin-top:0">＋ 掃描名片建檔</button>
-      <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
-      <div id="scanWarn" class="sc-warn" style="display:none"></div>
-    </section>
-    <section id="ctSec" style="display:none">
-      <div class="sec-h"><i class="bar"></i><span class="lb">名片客戶（<span id="ctN">0</span>）</span></div>
-      <p class="l3-sub">掃描或手動建檔的客戶，可搜尋姓名／公司／電話</p>
-      <div class="card" id="ctCard"></div>
-    </section>
-    <section>
-      <div class="sec-h"><i class="bar"></i><span class="lb">名片成效</span></div>
-      <p class="l3-sub">名片為你帶來多少詢問與成交</p>
-      <div class="card" id="l3report"></div>
-      <button id="l3reportBtn" class="l3-link">推送這份成效給我</button>
-    </section>
+  <!-- 訪客：L2 整頁；L3 的第一頁 -->
+  <div class="panel" id="pVisit">
+    <div class="sec" id="emptyBox" hidden><div class="state">
+      <p class="t">還沒有人點開你的名片</p>
+      <p class="s">把名片傳給 LINE 好友或貼到群組。有人點開，這裡就會出現對方的名字和看了什麼。</p></div></div>
+    <div class="sec" id="gotoBox" hidden></div>
+    <div class="sec" id="whoSec">
+      <div class="sec-h"><h2>先聯絡誰</h2></div>
+      <div class="callout" id="alertWrap" style="display:none"><p id="alertBig"></p><small id="alertSm"></small></div>
+      <div class="seg sm" id="visTabs" role="tablist" style="margin:0 0 10px" hidden></div>
+      <div class="card" id="visitors"></div>
+    </div>
+    <div class="sec" id="clkSec">
+      <div class="sec-h"><h2>他們看了什麼</h2><span class="aside">累計次數</span></div>
+      <div class="card" id="clicks"></div>
+    </div>
+    <div class="sec" id="recSec">
+      <div class="sec-h"><h2>最近動態</h2></div>
+      <div class="card" id="recent"></div>
+    </div>
   </div>
 
-  <section>
-    <div class="sec-h"><i class="bar"></i><span class="lb">他們看了什麼</span></div>
-    <div class="card" id="clicks"></div>
-  </section>
+  <!-- L3 專屬：客戶、成效（tier=L3 才顯示） -->
+  <div id="l3" style="display:none">
+    <div id="scImgBar"></div>
 
-  <section>
-    <div class="sec-h"><i class="bar"></i><span class="lb">最近的訪客</span></div>
-    <div class="card" id="visitors"></div>
-  </section>
-
-  <section id="alertWrap" style="display:none">
-    <div class="sec-h"><i class="bar"></i><span class="lb">建議現在做的事</span></div>
-    <div class="alert">
-      <span class="tag">建議聯絡</span>
-      <p class="big" id="alertBig"></p>
-      <p class="sm" id="alertSm"></p>
+    <div class="panel" id="pCrm" hidden>
+      <div class="sec">
+        <div id="scanSec" style="display:none">
+          <div class="actions"><button id="scanBtn" class="btn primary">＋ 拍名片建檔</button></div>
+          <div id="scanWarn" class="warnline" style="display:none"></div>
+          <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
+        </div>
+        <div class="seg sm" id="crmTabs" role="tablist" style="margin:0 0 10px">
+          <button role="tab" aria-selected="true" data-cf="todo">待跟進 <span id="l3todoN">0</span></button>
+          <button role="tab" aria-selected="false" data-cf="all">來訪 <span id="l3listN">0</span></button>
+          <button role="tab" aria-selected="false" data-cf="cards" id="cfCards" style="display:none">名片建檔 <span id="ctN">0</span></button>
+        </div>
+        <p class="lead" id="crmLead"></p>
+        <div class="card" id="l3todo"></div>
+        <button id="l3pushBtn" class="btn ghost full">把這份名單用 LINE 傳給我</button>
+        <div class="card" id="l3list" hidden></div>
+        <div id="ctSec" hidden><div class="card" id="ctCard"></div></div>
+      </div>
     </div>
-  </section>
 
-  <section>
-    <div class="sec-h"><i class="bar"></i><span class="lb">最近動態</span></div>
-    <div class="card" id="recent"></div>
-  </section>
+    <div class="panel" id="pReport" hidden>
+      <div class="sec">
+        <div class="seg sm" id="rptTabs" role="tablist" style="margin:0 0 10px">
+          <button role="tab" aria-selected="true" data-rpt="cur">本月</button>
+          <button role="tab" aria-selected="false" data-rpt="prev">上月</button></div>
+        <div class="card" id="l3report"></div>
+        <button id="l3reportBtn" class="btn ghost full">把這份成效用 LINE 傳給我</button>
+      </div>
+      <div class="sec" id="subSec" style="display:none">
+        <div class="sec-h"><h2>方案與訂閱</h2></div>
+        <div class="card sub" id="subCard"></div>
+      </div>
+    </div>
+  </div>
 
   <div id="scModal"><div class="sc-sheet" id="scSheet"></div></div>
 
   <footer>
-    名片成效看板 · 本看板記錄訪客的 LINE 顯示名稱與點擊行為，以及名片頁被開啟的筆數與不重複來訪人數（以瀏覽器隨機代碼計算，不含個人資料），用於名片主人的客戶跟進。名片建檔資料僅供帳號本人使用。<br>
-    資料可隨時要求刪除
+    名片成效看板 · 這裡只記錄訪客的 LINE 顯示名稱和點了什麼，以及名片頁被開啟的筆數與不重複來訪人數（以瀏覽器隨機代碼計算，不含個人資料），用來幫你跟進客戶。不記錄電話與 Email。名片建檔資料僅供帳號本人使用，可隨時要求刪除。
   </footer>
 </div>
 
@@ -366,14 +382,14 @@ function renderSub(d){
   const s = d.sub;
   document.getElementById('subSec').style.display = s ? '' : 'none';
   if (!s){ box.innerHTML = ''; return; }
-  const next = (s.status === 'active' && s.paid_until) ? '<div class="s">下次扣款：' + ymd(s.paid_until) + '</div>' : '';
+  const next = (s.status === 'active' && s.paid_until) ? '下次扣款 ' + ymd(s.paid_until) + '・' : '';
   const canCancel = s.status === 'active' || s.status === 'failed';
+  const pill = s.status === 'active' ? 'done' : (s.status === 'failed' ? 'due' : 'new');
   box.innerHTML = `
-    <div class="row"><div class="ic">💳</div>
-      <div class="tx"><div class="t">${esc(s.plan || 'L3')} 月費 NT$${esc(s.amount)}／月</div>
-        <div class="s">狀態：${esc(SUB_STATUS[s.status] || s.status)}</div>${next}
-        <div class="s">已成功扣款 ${esc(s.charged_count || 0)} 次</div></div></div>` +
-    (canCancel ? '<div class="row" style="justify-content:flex-end"><button id="subCancelBtn" class="l3-link" style="margin:0;color:#B3261E;font-weight:500">取消訂閱</button></div>' : '');
+    <div class="row">
+      <div class="tx"><div class="t">${esc(s.plan || 'L3')} 月費 NT$${esc(s.amount)}／月<span class="pill ${pill}">${esc(SUB_STATUS[s.status] || s.status)}</span></div>
+        <div class="s">${next}已扣款 ${esc(s.charged_count || 0)} 次</div></div>` +
+    (canCancel ? '<button id="subCancelBtn" class="linkbtn">取消訂閱</button>' : '') + '</div>';
 }
 
 function cancelSub(){
@@ -405,9 +421,8 @@ function render(d){
   // 舊後端的 total 把 view 也算進去了，扣掉才是真正的「點擊次數」
   const clickTotal = Math.max(0, (d.total || 0) - (clicks.view || 0));
   document.getElementById('wk').textContent = d.week_visitors ?? 0;
-  document.getElementById('wksub').textContent =
-    (clickTotal ? '累計 ' + clickTotal + ' 次點擊'
-             : '還沒有人點過，把名片傳出去吧');
+  document.getElementById('clk').textContent = clickTotal;
+  document.getElementById('wksub').textContent = '';
   document.getElementById('views').textContent = viewCount;
   // 名片頁的兩個數字改用公開端點 ?pub=，與名片頁頁尾同一組定義
   // （筆數＝頁面被開啟次數；人數＝不重複來訪者：匿名裝置碼＋LINE 身分去重）
@@ -428,22 +443,6 @@ function render(d){
     });
   }
 
-  // 他們看了什麼
-  const keys = Object.keys(clicks).filter(k => k !== 'view').sort((a,b) => clicks[b] - clicks[a]);
-  const box = document.getElementById('clicks');
-  if (!keys.length){
-    box.innerHTML = '<div class="row"><div class="tx"><div class="t">還沒有紀錄</div>' +
-      '<div class="s">有人點名片上的按鈕時，這裡會出現</div></div></div>';
-  } else {
-    box.innerHTML = keys.map(k => `
-      <div class="row">
-        <div class="ic">${ICONS[k] || '•'}</div>
-        <div class="tx"><div class="t">${esc(NAMES[k] || k)}</div>
-          <div class="s">共 ${clicks[k]} 次</div></div>
-        <div class="n">${clicks[k]}<small>次</small></div>
-      </div>`).join('');
-  }
-
   // 訪客清單：只列「有 LINE 身分、可以跟進」的訪客
   const rawVl = (d.visitor_list || []).map(v => {
     const t = Object.assign({}, v.targets || {});
@@ -461,59 +460,22 @@ function render(d){
   const anonT = {};
   anon.forEach(v => Object.keys(v.targets || {}).forEach(k => { anonT[k] = (anonT[k] || 0) + v.targets[k]; }));
   const anonDid = Object.keys(anonT).sort((a,b) => anonT[b] - anonT[a]).map(k => NAMES[k] || k).join('、');
-  const vbox = document.getElementById('visitors');
-  if (!vl.length && !anonCount){
-    vbox.innerHTML = '<div class="row"><div class="tx"><div class="t">還沒有人點過，把名片傳出去吧</div></div></div>';
-  } else {
-    vbox.innerHTML = vl.map(v => {
-      const pic = /^https:\/\//.test(v.pic || '') ? v.pic : '';
-      const nm = v.name;
-      const letter = Array.from(nm)[0];
-      let sum = 0;
-      for (const ch of nm) sum += ch.codePointAt(0);
-      const h = [212, 28, 200, 35, 222, 18, 190, 40][sum % 8]; // 藍／銅色系色相
-      const bg = `hsl(${h}, 38%, 48%)`;
-      const av = pic
-        ? `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=this.parentNode.dataset.l">`
-        : esc(letter);
-      const did = Object.keys(v.targets || {}).sort((a,b) => v.targets[b] - v.targets[a])
-        .map(k => NAMES[k] || k).join('、');
-      return `
-      <div class="row vis">
-        <div class="av" data-l="${esc(letter)}" style="background:${bg}">${av}</div>
-        <div class="tx"><div class="t">${esc(nm)}</div>
-          <div class="s">${esc(did || '點了名片')}</div></div>
-        <div class="rt">${ago(v.last_ts)}<b>看過 ${v.count || 1} 次</b></div>
-      </div>`;
-    }).join('') + (anonCount ? `
-      <div class="row vis">
-        <div class="av" data-l="?" style="background:#9AA3B0">?</div>
-        <div class="tx"><div class="t">匿名訪客</div>
-          <div class="s">未取得 LINE 身分（多為在 LINE 外開啟）· ${esc(anonDid || '點了名片')}</div></div>
-        <div class="rt">${ago(anonLast)}<b>${anonDevs ? anonDevs + ' 位匿名訪客・' : ''}${anonCount} 筆點擊</b></div>
-      </div>` : '');
+  window._clicks = clicks;
+  window._vis = { vl: vl, anonCount: anonCount, anonDevs: anonDevs, anonLast: anonLast, anonDid: anonDid,
+    returners: d.returners || 0, top: d.top_returner || 0, week: d.week_visitors || 0,
+    clickKeys: Object.keys(clicks).filter(k => k !== 'view').length,
+    recent: (d.recent || []).filter(e => e.target !== 'view').slice(0, 5) };
+  renderL3(d);          // 先設好 L3，下面各區才知道要不要顯示
+  renderFaces();
+  renderWho();
+  renderClicks();
+  renderRecent();
+  const V = window._vis;
+  const empty = !V.vl.length && !V.anonCount && !V.clickKeys;
+  document.getElementById('emptyBox').hidden = !empty;
+  if (empty){
+    ['whoSec', 'clkSec', 'recSec'].forEach(id => { document.getElementById(id).hidden = true; });
   }
-
-  // 建議聯絡
-  const n = d.returners || 0, top = d.top_returner || 0;
-  if (n > 0){
-    document.getElementById('alertWrap').style.display = '';
-    document.getElementById('alertBig').innerHTML =
-      `有 <em>${n}</em> 個人回來看過不只一次。`;
-    document.getElementById('alertSm').textContent =
-      top >= 3 ? `其中有人看了 ${top} 次 —— 這通常代表他正在考慮，值得你主動打一通電話。`
-               : '重複回來看通常代表有興趣，可以在今天的主動聯絡名單裡排前面。';
-  }
-
-  // 最近動態
-  const rec = (d.recent || []).filter(e => e.target !== 'view').slice(0, 8);
-  document.getElementById('recent').innerHTML = rec.length
-    ? rec.map(e => `<div class="ev"><i class="dot"></i>
-        <span class="w">有人${esc(NAMES[e.target] || e.target || '點了名片')}</span>
-        <span class="when">${ago(e.ts)}</span></div>`).join('')
-    : '<div class="ev"><span class="w" style="color:#7A8699">還沒有動態</span></div>';
-
-  renderL3(d);
 }
 
 /* ═══ L3：名單 / 標籤 / 待跟進 / 推播（僅 tier=L3 顯示）═══════════════ */
@@ -529,7 +491,7 @@ function l3Av(v){
   const inner = pic
     ? `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=this.parentNode.dataset.l">`
     : esc(letter);
-  return `<div class="av" data-l="${esc(letter)}" style="background:hsl(${h},38%,48%)">${inner}</div>`;
+  return `<div class="av" data-l="${esc(letter)}" style="background:hsl(${h},34%,44%)">${inner}</div>`;
 }
 function l3Auto(v){
   const t = v.targets || {}, out = [];
@@ -549,16 +511,16 @@ function l3State(key){ return (L3 && L3.crm && L3.crm[key]) || {}; }
 
 function l3Row(v, open){
   const st = l3State(v.key), status = (st.status === 'contacted') ? 'contacted' : 'new';
-  const man  = (st.tags || []).map(t => `<span class="chip on">${esc(t)}</span>`).join('');
+  const tags = (st.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
   let html = `
-    <div class="row vis l3row" data-key="${esc(v.key)}">
+    <div class="row tap vis l3row" data-key="${esc(v.key)}" role="button" aria-expanded="${open ? 'true' : 'false'}">
       ${l3Av(v)}
       <div class="tx">
-        <div class="t">${esc(v.name)} <span class="status ${status}">${status === 'contacted' ? '已聯絡' : '未聯絡'}</span></div>
-        <div class="s">${esc(l3Did(v) || '點過名片')}${st.note ? ' · ' + esc(st.note) : ''}</div>
-        <div class="row2">${man}</div>
+        <div class="t"><span class="nm">${esc(v.name)}</span><span class="pill ${status === 'contacted' ? 'done' : 'new'}">${status === 'contacted' ? '已聯絡' : '未聯絡'}</span></div>
+        <div class="s">${esc(l3Did(v) || '點過名片')}${st.note ? '・' + esc(st.note) : ''}</div>
+        ${tags ? `<div class="tags">${tags}</div>` : ''}
       </div>
-      <div class="rt">${ago(v.last_ts)}<b>看過 ${v.count || 1} 次</b></div>
+      <div class="rt">${ago(v.last_ts)}<b class="num">看了 ${v.count || 1} 次</b></div>
     </div>`;
   if (open) html += l3Editor(v, st, status);
   return html;
@@ -570,46 +532,70 @@ function l3Editor(v, st, status){
   return `
   <div class="edit" data-edit="${esc(v.key)}">
     <span class="lb">標籤（點一下切換）</span>
-    <div class="row2">${chips}</div>
+    <div class="chips">${chips}</div>
     <span class="lb">備註</span>
     <input data-note value="${esc(st.note || '')}" placeholder="例如：已約下週二看現場">
     <div data-amt-box style="display:${tags.indexOf('已成交') >= 0 ? '' : 'none'}">
       <span class="lb">成交金額 NT$</span>
       <input data-amount inputmode="numeric" value="${st.amount ? esc(st.amount) : ''}" placeholder="例如：48000">
     </div>
-    <div class="pillbtns">
-      <button data-act="save">儲存</button>
-      <button data-act="toggle" style="background:${status === 'contacted' ? '#F1EEE7' : '#DCEFE0'};color:${status === 'contacted' ? '#8A93A3' : '#2E6B3E'}">
-        ${status === 'contacted' ? '標記未聯絡' : '標記已聯絡'}</button>
+    <div class="actions">
+      <button class="btn primary" data-act="save">儲存</button>
+      <button class="btn ghost" data-act="toggle">${status === 'contacted' ? '改回未聯絡' : '標記已聯絡'}</button>
     </div>
   </div>`;
 }
 
-/* 成效區塊：d.report（本月）／d.report_prev（上月）切換 */
+/* 成效：本月／上月切換、比上月、訪客→詢問→成交長條 */
 let L3_RPT = 'cur';
 function renderReport(){
   const el = document.getElementById('l3report');
   const r = L3 && (L3_RPT === 'cur' ? L3.report : L3.report_prev);
-  const tab = (k, t) => `<span class="chip ${L3_RPT === k ? 'on' : 'off'}" data-rpt="${k}">${t}</span>`;
-  let body = '<div class="row"><div class="tx"><div class="s">暫無資料</div></div></div>';
-  if (r && r.ok){
-    const money = Number(r.amount || 0).toLocaleString('en-US');
-    const line = (t, v) => `<div class="row"><div class="tx"><div class="t">${t}</div></div><div class="rt"><b>${v}</b></div></div>`;
-    body = line('名片訪客', r.visitors + ' 位') + line('詢問', r.leads + ' 筆')
-         + line('成交', r.deals + ' 筆')
-         + (Number(r.amount) > 0 ? line('帶來業績', 'NT$' + money) : '')
-         + line('成交率',r.conv + '%');
-  }
-  el.innerHTML = `<div class="row2" style="padding:10px 14px 0">${tab('cur', '本月')}${tab('prev', '上月')}</div>` + body;
+  const prev = (L3 && L3_RPT === 'cur') ? L3.report_prev : null;
+  document.querySelectorAll('#rptTabs [data-rpt]').forEach(b => b.setAttribute('aria-selected', b.getAttribute('data-rpt') === L3_RPT));
+  if (!(r && r.ok)){ el.innerHTML = '<div class="state"><p class="s">這個月還沒有資料</p></div>'; return; }
+  const money = Number(r.amount || 0).toLocaleString('en-US');
+  const dlt = (a, b, unit) => {
+    if (!(prev && prev.ok)) return '';
+    const x = +(Number(a) - Number(b)).toFixed(1);
+    return '比上月 <b class="' + (x < 0 ? 'dn' : '') + '">' + (x > 0 ? '+' : '') + x.toLocaleString('en-US') + unit + '</b>';
+  };
+  const k = (lb, v, u, dv) => `<div class="kpi"><div class="k">${lb}</div><div class="v num">${v}<small>${u}</small></div><div class="d num">${dv || '&nbsp;'}</div></div>`;
+  const mx = Math.max(Number(r.visitors) || 0, 1);
+  el.innerHTML = `<div class="kpis">
+      ${k('名片訪客', esc(r.visitors), '位', prev && dlt(r.visitors, prev.visitors, ' 位'))}
+      ${k('詢問', esc(r.leads), '筆', prev && dlt(r.leads, prev.leads, ' 筆'))}
+      ${k('成交', esc(r.deals), '筆', prev && dlt(r.deals, prev.deals, ' 筆'))}
+      ${k('成交率', esc(r.conv), '%', prev && dlt(r.conv, prev.conv, ' 個百分點'))}</div>
+    ${Number(r.amount) > 0 ? `<div class="money"><span>名片帶來的業績</span><span class="v num">NT$${money}</span></div>` : ''}
+    <div class="funnel" aria-label="訪客到成交">
+      ${[['訪客', r.visitors], ['詢問', r.leads], ['成交', r.deals]].map(([l, n]) =>
+        `<div class="f"><span>${l}</span><div><div class="bar" style="width:${Math.min(100, (Number(n) || 0) / mx * 100)}%"></div></div><span class="n num">${esc(n)}</span></div>`).join('')}
+    </div>`;
 }
 
 const L3_CAP = 5;
 let L3_ALL_TODO = false, L3_ALL_LIST = false;   // 只存記憶體
+let TAB = 'crm', CRM_F = 'all', VIS_F = 'back', CLK_ALL = false;   // L3 預設：客戶分頁＋來訪篩選（L2 不受影響）
+
+function anonRowHtml(){
+  const V = window._vis;
+  if (!V || !V.anonCount) return '';
+  return `<div class="row"><div class="av" style="background:#8F99A8">?</div>
+    <div class="tx"><div class="t"><span class="nm">匿名訪客</span></div>
+      <div class="s">沒有登入 LINE 打開，看不到名字</div></div>
+    <div class="rt">${ago(V.anonLast)}<b class="num">${V.anonDevs ? V.anonDevs + ' 台裝置' : V.anonCount + ' 筆'}</b></div></div>`;
+}
 
 function renderL3(d){
   const box = document.getElementById('l3');
   if (d){
-    if (d.tier !== 'L3'){ box.style.display = 'none'; L3 = null; return; }
+    document.getElementById('tabs').style.display = d.tier === 'L3' ? '' : 'none';
+    if (d.tier !== 'L3'){
+      box.style.display = 'none'; L3 = null; TAB = 'visit';
+      document.getElementById('gotoBox').hidden = true;
+      applyView(); return;
+    }
     box.style.display = '';
     L3 = { slug: d.slug, crm: d.crm || {}, report: d.report, report_prev: d.report_prev,
            visitors: (d.visitor_list || []).filter(v => !v.anon && v.name), openKey: null,
@@ -624,22 +610,135 @@ function renderL3(d){
   const dueC = ctDue();
   const todo = all.filter(v => (l3State(v.key).status || 'new') !== 'contacted')
     .sort((a, b) => (b.count || 0) - (a.count || 0) || (b.last_ts || 0) - (a.last_ts || 0));
-  const rows = (arr, which) => {
+  const rows = (arr, which, extra) => {
     const showAll = which === 'todo' ? L3_ALL_TODO : L3_ALL_LIST;
     const shown = showAll ? arr : arr.slice(0, L3_CAP);
     let h = shown.map(v => l3Row(v, L3.openKey === v.key)).join('');
     if (arr.length > L3_CAP)
-      h += `<div class="row more" data-more="${which}">${showAll ? '收合 ▴' : '顯示全部 ' + arr.length + ' 位 ▾'}</div>`;
+      h += `<div class="row more" data-more="${which}" role="button">${showAll ? '收合 ▴' : '看全部 ' + arr.length + ' 位 ▾'}</div>`;
     return h;
   };
-  document.getElementById('l3todo').innerHTML = (todo.length || dueC.length)
+  const todoN = todo.length + dueC.length;
+  document.getElementById('l3todo').innerHTML = todoN
     ? dueC.map(c => ctRow(c, true)).join('') + rows(todo, 'todo')
-    : '<div class="row"><div class="tx"><div class="t">沒有待跟進的訪客</div><div class="s">做得很好 👍</div></div></div>';
-  document.getElementById('l3list').innerHTML = all.length
-    ? rows(all.slice().sort((a, b) => (b.last_ts || 0) - (a.last_ts || 0)), 'list')
-    : '<div class="row"><div class="tx"><div class="t">還沒有訪客名單</div></div></div>';
-  document.getElementById('l3todoN').textContent = todo.length + dueC.length;
+    : '<div class="state"><p class="t">都聯絡過了</p><p class="s">有新的人點開名片，會出現在這裡。</p></div>';
+  document.getElementById('l3list').innerHTML = (all.length
+    ? rows(all.slice().sort((a, b) => (b.last_ts || 0) - (a.last_ts || 0)), 'list') : '') + anonRowHtml()
+    || '<div class="state"><p class="t">還沒有訪客名單</p></div>';
+  document.getElementById('l3todoN').textContent = todoN;
   document.getElementById('l3listN').textContent = all.length;
+  const cc = document.getElementById('crmCnt');
+  cc.textContent = todoN; cc.hidden = !todoN;
+
+  // 訪客頁頂端：直達「今天可以聯絡」
+  const V = window._vis || {};
+  const back = all.filter(v => (v.count || 0) >= 2).length;
+  const faces = dueC.map(c => ({ name: c.name || c.company })).concat(todo).slice(0, 3);
+  const gb = document.getElementById('gotoBox');
+  gb.hidden = false;
+  gb.innerHTML = `<button class="goto" data-goto="crm">
+    <div class="faces">${faces.map(l3Av).join('')}</div>
+    <div class="tx" style="margin-left:${faces.length ? 14 : 0}px"><div class="t">${todoN ? '今天有 ' + todoN + ' 位可以聯絡' : '今天沒有待跟進的人'}</div>
+      <div class="s">${back} 位回訪${V.top ? '，最多看了 ' + V.top + ' 次' : ''}</div></div>
+    <span class="arw" aria-hidden="true">›</span></button>`;
+  applyView();
+}
+
+/* L3 三個分頁、客戶頁三種篩選：只切顯示，不動資料 */
+function applyView(){
+  const isL3 = !!L3;
+  if (!isL3) TAB = 'visit';
+  document.getElementById('pVisit').hidden = isL3 && TAB !== 'visit';
+  document.getElementById('pCrm').hidden = !(isL3 && TAB === 'crm');
+  document.getElementById('pReport').hidden = !(isL3 && TAB === 'report');
+  document.getElementById('hdr').classList.toggle('mini', isL3 && TAB !== 'visit');
+  document.querySelectorAll('#tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', b.getAttribute('data-tab') === TAB));
+  const hasCt = !!(L3 && (L3.ocr_enabled || L3.contacts.length));
+  document.getElementById('cfCards').style.display = hasCt ? '' : 'none';
+  if (!hasCt && CRM_F === 'cards') CRM_F = 'todo';
+  document.querySelectorAll('#crmTabs [data-cf]').forEach(b => b.setAttribute('aria-selected', b.getAttribute('data-cf') === CRM_F));
+  document.getElementById('l3todo').hidden = CRM_F !== 'todo';
+  document.getElementById('l3pushBtn').hidden = CRM_F !== 'todo';
+  document.getElementById('l3list').hidden = CRM_F !== 'all';
+  document.getElementById('ctSec').hidden = CRM_F !== 'cards' || !hasCt;
+  document.getElementById('crmLead').textContent =
+    CRM_F === 'todo' ? '回訪多、還沒聯絡的排前面。點一下可加標籤、備註。'
+    : CRM_F === 'all' ? '所有來過、有 LINE 名字的人。' : '掃描或手動建檔的客戶，可搜尋姓名、公司、電話。';
+}
+
+/* ── 訪客頁（共用）：標頭頭像、先聯絡誰、他們看了什麼、最近動態 ── */
+const IC = {
+  page:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 1.8-2.4 3-2.4s2.4.8 3 2.4M14 10h4M14 13h3"/>',
+  line:'<path d="M4 11.5C4 7.4 7.6 5 12 5s8 2.4 8 6.5S16.4 18 12 18c-.8 0-1.6-.1-2.3-.2L6 20l.6-3.2C5 15.6 4 13.7 4 11.5z"/>',
+  ig:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.4"/>',
+  map:'<path d="M12 21s-6-5.6-6-10.5A6 6 0 0 1 18 10.5C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
+  tel:'<path d="M6.5 4h3l1.5 4-2 1.3a11 11 0 0 0 5.7 5.7L16 13l4 1.5v3A2 2 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6 2 2 0 0 1 6.5 4z"/>',
+  web:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.6 3.5 5.4 3.5 8.5s-1.1 5.9-3.5 8.5c-2.4-2.6-3.5-5.4-3.5-8.5S9.6 6.1 12 3.5z"/>',
+  share:'<path d="M14 5l6 6-6 6M20 11H10a6 6 0 0 0-6 6"/>',
+  booking:'<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 14.5l2 2 4-4"/>',
+  fb:'<circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.5c.9-3.3 3.4-5 6.5-5s5.6 1.7 6.5 5"/>'
+};
+function icon(k){ return `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k] || '<circle cx="12" cy="12" r="3"/>'}</svg>`; }
+
+function renderFaces(){
+  const V = window._vis, el = document.getElementById('faces');
+  if (!V){ el.innerHTML = ''; return; }
+  const weekNamed = V.vl.filter(v => Date.now() - (v.last_ts || 0) < 7 * 86400e3).sort((a, b) => b.last_ts - a.last_ts);
+  const shown = weekNamed.slice(0, 6);
+  const extraNamed = weekNamed.length - shown.length, extraAnon = Math.max(0, V.week - weekNamed.length);
+  const more = [extraNamed > 0 ? '還有 ' + extraNamed + ' 位' : '', extraAnon > 0 ? extraAnon + ' 位沒留名字' : ''].filter(Boolean).join('，');
+  el.innerHTML = shown.map(l3Av).join('') + (more ? `<span class="fm">${more}</span>` : '') +
+    (!V.week ? '<span class="fm" style="margin-left:0">這週還沒有人點開</span>' : '');
+}
+
+function visitorRow(v){
+  return `<div class="row">${l3Av(v)}
+    <div class="tx"><div class="t"><span class="nm">${esc(v.name)}</span>${(v.count || 0) >= 2 ? '<span class="rv">回訪</span>' : ''}</div>
+      <div class="s">${esc(l3Did(v) || '點了名片')}</div></div>
+    <div class="rt">${ago(v.last_ts)}<b class="num">看了 ${v.count || 1} 次</b></div></div>`;
+}
+function renderWho(){
+  const V = window._vis, sec = document.getElementById('whoSec');
+  if (!V || L3){ sec.hidden = true; return; }        // L3：訪客名單移到「客戶」分頁
+  if (!V.vl.length && !V.anonCount){ sec.hidden = true; return; }
+  sec.hidden = false;
+  const back = V.vl.filter(v => (v.count || 0) >= 2).sort((a, b) => b.count - a.count || b.last_ts - a.last_ts);
+  const useBack = VIS_F === 'back' && back.length > 0;
+  const list = useBack ? back : V.vl.slice().sort((a, b) => b.last_ts - a.last_ts);
+  const n = V.returners || 0, top = V.top || 0;
+  const al = document.getElementById('alertWrap');
+  if (n > 0){
+    al.style.display = '';
+    document.getElementById('alertBig').innerHTML = `有 <em class="num">${n}</em> 位回來看了不只一次`;
+    document.getElementById('alertSm').textContent =
+      top >= 3 ? `其中一位看了 ${top} 次，通常代表正在考慮，值得主動聯絡。` : '回來看通常代表有興趣，可以先聯絡。';
+  } else al.style.display = 'none';
+  const vt = document.getElementById('visTabs');
+  vt.hidden = !back.length;
+  vt.innerHTML = back.length
+    ? `<button role="tab" aria-selected="${useBack}" data-vis="back">回訪 ${back.length}</button>` +
+      `<button role="tab" aria-selected="${!useBack}" data-vis="all">全部 ${V.vl.length + (V.anonCount ? 1 : 0)}</button>` : '';
+  document.getElementById('visitors').innerHTML = list.map(visitorRow).join('') + (useBack ? '' : anonRowHtml());
+}
+function renderClicks(){
+  const clicks = window._clicks || {}, sec = document.getElementById('clkSec');
+  const keys = Object.keys(clicks).filter(k => k !== 'view').sort((a, b) => clicks[b] - clicks[a]);
+  sec.hidden = !keys.length;
+  if (!keys.length) return;
+  const max = clicks[keys[0]] || 1, CAP = 5;
+  const shown = CLK_ALL ? keys : keys.slice(0, CAP);
+  document.getElementById('clicks').innerHTML = shown.map(k => `
+    <div class="bar-row">${icon(k)}<span class="lb">${esc(NAMES[k] || k)}</span><span class="v num">${clicks[k]}</span>
+      <div class="track"><div class="fill" style="width:${Math.max(3, Math.round(clicks[k] / max * 100))}%"></div></div></div>`).join('') +
+    (keys.length > CAP ? `<div class="row more" data-clk role="button">${CLK_ALL ? '收合 ▴' : '看全部 ' + keys.length + ' 項 ▾'}</div>` : '');
+}
+function renderRecent(){
+  const V = window._vis, sec = document.getElementById('recSec');
+  const rec = (V && V.recent) || [];
+  sec.hidden = !rec.length;
+  if (!rec.length) return;
+  document.getElementById('recent').innerHTML = rec.map(e => `<div class="ev"><i></i>
+    <span class="w">有人${esc(NAMES[e.target] || e.target || '點了名片')}</span><span class="when">${ago(e.ts)}</span></div>`).join('');
 }
 
 /* ═══ L3：掃描名片建檔（OCR）／名片客戶 ═══════════════════════════════
@@ -720,7 +819,7 @@ function renderScan(){
   const q = L3 && L3.ocr_quota, w = document.getElementById('scanWarn');
   if (on && q && q.warn === true){
     w.style.display = '';
-    w.textContent = '本月 OCR 用量接近免費上限（' + q.used + '/' + q.limit + '）';
+    w.textContent = '本月掃描已用 ' + q.used + '／' + q.limit + ' 次，快到免費上限。';
   } else w.style.display = 'none';
   renderContacts();
 }
@@ -733,24 +832,22 @@ function ctDue(){
 }
 function ctRow(c, showDue){
   const t = todayStr();
-  const tags = (c.tags || []).map(x => `<span class="chip on">${esc(x)}</span>`).join('');
-  const sub = [c.company, c.title].filter(Boolean).join(' · ');
-  const contact = [c.mobile || c.phone, c.email].filter(Boolean).join(' · ');
-  let fl = '';
+  const tags = (c.tags || []).map(x => `<span class="tag">${esc(x)}</span>`).join('');
+  const sub = [c.company, c.title].filter(Boolean).join('・');
+  let fl = '<span style="color:var(--ink-3)">未排跟進</span>';
   if (c.next_follow){
     const over = c.next_follow <= t;
-    fl = `<b class="${over ? 'due' : ''}">${over ? (c.next_follow < t ? '已逾期 ' : '今天 ') : '跟進 '}${esc(c.next_follow.slice(5))}</b>`;
+    fl = `<b class="${over ? 'due' : ''}">${over ? (c.next_follow < t ? '已逾期' : '今天跟進') : '跟進'}</b>${esc(c.next_follow.slice(5).replace('-', '/'))}`;
   }
   return `
-    <div class="row vis crow" data-cid="${esc(c.cid)}">
+    <div class="row tap vis crow" data-cid="${esc(c.cid)}" role="button">
       ${l3Av({name: c.name || c.company || '?'})}
       <div class="tx">
-        <div class="t">${esc(c.name || '（未填姓名）')}${showDue ? ' <span class="status new">待跟進</span>' : ''}</div>
-        <div class="s">${esc(sub || '—')}</div>
-        <div class="s">${esc(contact || '—')}</div>
-        <div class="row2">${tags}</div>
+        <div class="t"><span class="nm">${esc(c.name || '（未填姓名）')}</span>${showDue ? '<span class="pill due">到期</span>' : ''}</div>
+        <div class="s">${esc(sub || c.mobile || c.phone || '—')}</div>
+        ${tags ? `<div class="tags">${tags}</div>` : ''}
       </div>
-      <div class="rt">${fl || '<span style="color:#A0AAB8">未排跟進</span>'}</div>
+      <div class="rt">${fl}</div>
     </div>`;
 }
 function renderContacts(){
@@ -768,14 +865,14 @@ function renderContacts(){
   const tagSet = {};
   all.forEach(c => (c.tags || []).forEach(t => { tagSet[t] = (tagSet[t] || 0) + 1; }));
   const tagChips = Object.keys(tagSet).map(t =>
-    `<span class="chip ${CT_TAG === t ? 'on' : 'off'}" data-ctfilter="${esc(t)}">${esc(t)}（${tagSet[t]}）</span>`).join('');
+    `<span class="chip ${CT_TAG === t ? 'on' : 'off'}" data-ctfilter="${esc(t)}">${esc(t)} ${tagSet[t]}</span>`).join('');
   const focus = document.activeElement && document.activeElement.id === 'ctSearch';
   card.innerHTML =
-    `<input id="ctSearch" class="sc-search" type="search" placeholder="搜尋姓名／公司／電話" value="${esc(CT_Q)}">` +
-    (tagChips ? `<div class="row2" style="padding:6px 14px 0">${tagChips}</div>` : '') +
+    `<input id="ctSearch" class="sc-search" type="search" placeholder="搜尋姓名、公司或電話" value="${esc(CT_Q)}">` +
+    (tagChips ? `<div class="filter">${tagChips}</div>` : '') +
     (shown.length ? shown.map(c => ctRow(c, false)).join('')
-      : `<div class="row"><div class="tx"><div class="t">${all.length ? '沒有符合的名片客戶' : '還沒有名片客戶'}</div>` +
-        `<div class="s">${all.length ? '換個關鍵字或取消標籤篩選' : '按上方「掃描名片建檔」新增第一筆'}</div></div></div>`);
+      : `<div class="state" style="box-shadow:none"><p class="t">${all.length ? '沒有符合的名片客戶' : '還沒有名片客戶'}</p>` +
+        `<p class="s">${all.length ? '換個關鍵字或取消標籤篩選' : '按上方「拍名片建檔」新增第一筆'}</p></div>`);
   if (focus){
     const el = document.getElementById('ctSearch');
     el.focus(); el.setSelectionRange(el.value.length, el.value.length);
@@ -1101,7 +1198,7 @@ document.addEventListener('click', function (e){
   if (!document.getElementById('l3')) return;
   if (e.target.closest('#l3pushBtn')){ l3Push(); return; }
   if (e.target.closest('#l3reportBtn')){ l3Push('report', 'l3reportBtn'); return; }
-  const rpt = e.target.closest('#l3report [data-rpt]');
+  const rpt = e.target.closest('#rptTabs [data-rpt]');
   if (rpt){ L3_RPT = rpt.getAttribute('data-rpt'); renderReport(); return; }
   const more = e.target.closest('#l3 .row.more[data-more]');
   if (more){
@@ -1148,35 +1245,9 @@ document.addEventListener('click', function (e){
   }
 });
 
-// 區塊收合：點 .sec-h 開關該 section 其餘內容；狀態存 localStorage（dash_sec_標題）
-(function initSections(){
-  const DEF_CLOSED = ['最近的訪客', '最近動態'];
-  document.querySelectorAll('section').forEach(sec => {
-    const h = sec.querySelector(':scope > .sec-h');
-    if (!h) return;
-    const name = h.querySelector('.lb').textContent.replace(/（[^）]*）\s*$/, '').trim();
-    const key = 'dash_sec_' + name;
-    const body = document.createElement('div');
-    body.className = 'sec-b';
-    while (h.nextSibling) body.appendChild(h.nextSibling);
-    sec.appendChild(body);
-    const chev = document.createElement('span');
-    chev.className = 'chev';
-    h.appendChild(chev);
-    let stored = null;
-    try { stored = localStorage.getItem(key); } catch (e) {}
-    let open = stored === '1' ? true : stored === '0' ? false : !DEF_CLOSED.some(n => name.indexOf(n) === 0);
-    const apply = () => { body.classList.toggle('closed', !open); chev.textContent = open ? '▾' : '▸'; };
-    apply();
-    h.addEventListener('click', () => {
-      open = !open; apply();
-      try { localStorage.setItem(key, open ? '1' : '0'); } catch (e) {}
-    });
-  });
-})();
-
 function showMsg(title, sub){
   document.getElementById('heroLine').style.display = 'none';
+  document.querySelectorAll('.hd-x').forEach(e => { e.style.display = 'none'; });
   document.getElementById('wksub').textContent = title;
   document.getElementById('clicks').innerHTML =
     '<div class="row"><div class="tx"><div class="t">' + esc(title) + '</div>' +
@@ -1218,7 +1289,7 @@ const SKL_ROWS = '<div class="skrow"><span class="skl c"></span><div class="ln">
 let _sklT = null;
 function showLoading(){
   ['clicks','visitors','recent'].forEach(id => { document.getElementById(id).innerHTML = SKL_ROWS; });
-  ['wk','views','pv'].forEach(id => { const e = document.getElementById(id); e.textContent = '000'; e.classList.add('skl'); });
+  ['wk','views','pv','clk'].forEach(id => { const e = document.getElementById(id); e.textContent = '000'; e.classList.add('skl'); });
   const t0 = Date.now();
   const sub = document.getElementById('wksub');
   sub.classList.add('lprog');
@@ -1231,7 +1302,7 @@ function showLoading(){
 }
 function hideLoading(){
   clearInterval(_sklT);
-  ['wk','views','pv'].forEach(id => { const e = document.getElementById(id); e.classList.remove('skl'); e.textContent = '0'; });
+  ['wk','views','pv','clk'].forEach(id => { const e = document.getElementById(id); e.classList.remove('skl'); e.textContent = '0'; });
   document.getElementById('wksub').classList.remove('lprog');
 }
 
@@ -1266,14 +1337,28 @@ function load(){
     })
     .catch(e => {
       hideLoading();
-      document.getElementById('wksub').textContent = '讀不到資料（' + e.message + '）';
-      document.getElementById('clicks').innerHTML =
-        '<div class="row"><div class="tx"><div class="t">連線失敗</div>' +
-        '<div class="s">請確認後端網址是否正確</div></div></div>';
-      document.getElementById('recent').innerHTML = '';
-      document.getElementById('visitors').innerHTML = '';
+      document.getElementById('wksub').textContent = '';
+      ['clkSec','recSec','whoSec','gotoBox'].forEach(id => { document.getElementById(id).hidden = true; });
+      document.getElementById('emptyBox').hidden = false;
+      document.getElementById('emptyBox').innerHTML = '<div class="state"><p class="t">現在讀不到資料</p>' +
+        '<p class="s">可能是網路不穩。你的資料沒有遺失，重新整理再試一次。</p>' +
+        '<button class="btn primary" onclick="location.reload()">重新整理</button></div>';
+      console.warn('dash load failed:', e && e.message);
     });
 }
+
+/* v3：分頁、篩選、展開全部（只切顯示，不動資料） */
+document.addEventListener('click', function (e){
+  const t = e.target.closest('[data-tab],[data-goto],[data-cf],[data-vis],[data-clk]');
+  if (!t) return;
+  if (t.hasAttribute('data-tab') || t.hasAttribute('data-goto')){
+    TAB = t.getAttribute('data-tab') || t.getAttribute('data-goto');
+    applyView(); window.scrollTo(0, 0); return;
+  }
+  if (t.hasAttribute('data-cf')){ CRM_F = t.getAttribute('data-cf'); applyView(); return; }
+  if (t.hasAttribute('data-vis')){ VIS_F = t.getAttribute('data-vis'); renderWho(); return; }
+  if (t.hasAttribute('data-clk')){ CLK_ALL = !CLK_ALL; renderClicks(); return; }
+});
 
 if (UID) load();
 else showMsg('請從 LINE 開啟這個頁面');
