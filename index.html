@@ -217,6 +217,17 @@
   }
   .skel{background:#EDE8DE;border-radius:6px;color:transparent}
 </style>
+<style id="loadingCss">
+.skl{position:relative;overflow:hidden;background:#e9edf2;border-radius:6px;display:inline-block;min-height:1em;min-width:3ch;color:transparent!important}
+.skl::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:sklmove 1.2s infinite}
+@keyframes sklmove{to{transform:translateX(100%)}}
+.skrow{display:flex;gap:12px;align-items:center;padding:14px 16px}
+.skrow .skl.c{width:36px;height:36px;border-radius:50%;flex:none}
+.skrow .ln{flex:1;display:flex;flex-direction:column;gap:8px}
+.skrow .ln .skl{height:12px;display:block}
+.lprog{font-size:13px;color:rgba(255,255,255,.78)!important}
+@media (prefers-reduced-motion:reduce){.skl::after{animation:none}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -401,12 +412,20 @@ function render(d){
   // 名片頁的兩個數字改用公開端點 ?pub=，與名片頁頁尾同一組定義
   // （筆數＝頁面被開啟次數；人數＝不重複來訪者：匿名裝置碼＋LINE 身分去重）
   if (d.slug){
-    fetch(api('?pub=' + encodeURIComponent(d.slug))).then(r => r.json()).then(p => {
+    try { localStorage.setItem(SLUG_KEY, d.slug); } catch(e) {}
+    // 新後端：?dash= 直接帶 pub（同一組數字，少一次整表掃描）；沒有就退回並行／補抓 ?pub=
+    const merged = d.pub && d.pub.ok && d.pub.slug === d.slug;
+    try { localStorage.setItem(MERGED_KEY, merged ? '1' : '0'); } catch(e) {}
+    const pp = merged ? Promise.resolve(d.pub)
+      : ((_pubEarly && _pubEarly.slug === d.slug) ? _pubEarly.p : pubFetch(d.slug).catch(() => null));
+    document.getElementById('pv').textContent = '…';   // 等 ?pub= 回來；失敗就退回 0（與改前相同）
+    pp.then(p => {
+      if (!(p && p.ok)) document.getElementById('pv').textContent = '0';
       if (p && p.ok){
         document.getElementById('views').textContent = p.views || 0;
         document.getElementById('pv').textContent = p.visitors || 0;
       }
-    }).catch(() => {});
+    });
   }
 
   // 他們看了什麼
@@ -1194,19 +1213,65 @@ function showBind(){
   };
 }
 
+/* ── 讀取進度：骨架畫面 + 「讀取中 n/N」（只影響顯示，不改任何數字）── */
+const SKL_ROWS = '<div class="skrow"><span class="skl c"></span><div class="ln"><span class="skl" style="width:60%"></span><span class="skl" style="width:35%"></span></div></div>'.repeat(3);
+let _sklT = null;
+function showLoading(){
+  ['clicks','visitors','recent'].forEach(id => { document.getElementById(id).innerHTML = SKL_ROWS; });
+  ['wk','views','pv'].forEach(id => { const e = document.getElementById(id); e.textContent = '000'; e.classList.add('skl'); });
+  const t0 = Date.now();
+  const sub = document.getElementById('wksub');
+  sub.classList.add('lprog');
+  const tick = () => {
+    const sec = Math.floor((Date.now() - t0) / 1000);
+    sub.textContent = '讀取中 ' + (window._loadStep ? '2' : '1') + '/2：' + (window._loadStep ? '整理來訪統計' : '載入名片成效資料') + '…（' + sec + ' 秒）' +
+      (sec >= 8 ? ' 資料較多，還在讀取，請不要關閉' : '');
+  };
+  tick(); _sklT = setInterval(tick, 500);
+}
+function hideLoading(){
+  clearInterval(_sklT);
+  ['wk','views','pv'].forEach(id => { const e = document.getElementById(id); e.classList.remove('skl'); e.textContent = '0'; });
+  document.getElementById('wksub').classList.remove('lprog');
+}
+
+/* 公開的 ?pub=（只含「開啟筆數／不重複人數」兩個公開數字）。
+   上次的 slug 記在本機，這樣可以和 ?dash= 同時送出，不必等 dash 回來才開始。
+   結果一律以 dash 回傳的 slug 為準：slug 不同就重抓，數字不會錯。 */
+const SLUG_KEY = 'ecard_last_slug';
+const MERGED_KEY = 'ecard_pub_merged';   // 後端的 ?dash= 已內含 pub 欄位 → 不必再另外打 ?pub=
+let _pubEarly = null;
+function pubFetch(slug){
+  return fetch(api('?pub=' + encodeURIComponent(slug))).then(r => r.json());
+}
+function startEarlyPub(){
+  let s = '';
+  try {
+    if (localStorage.getItem(MERGED_KEY) === '1') return;   // 新後端：dash 自帶 pub，不浪費一次請求
+    s = localStorage.getItem(SLUG_KEY) || '';
+  } catch(e) {}
+  if (/^[A-Za-z0-9_-]{1,64}$/.test(s)) _pubEarly = { slug: s, p: pubFetch(s).catch(() => null) };
+}
+
 function load(){
+  showLoading();
+  startEarlyPub();
   return fetch(api('?dash=' + encodeURIComponent(UID))).then(r => r.json())
     .then(d => {
+      window._loadStep = 1;
       if (!d || d.ok === false) throw new Error(d && d.error || 'stats error');
+      hideLoading();
       if (!d.bound) return showBind();
       render(d);
     })
     .catch(e => {
+      hideLoading();
       document.getElementById('wksub').textContent = '讀不到資料（' + e.message + '）';
       document.getElementById('clicks').innerHTML =
         '<div class="row"><div class="tx"><div class="t">連線失敗</div>' +
         '<div class="s">請確認後端網址是否正確</div></div></div>';
       document.getElementById('recent').innerHTML = '';
+      document.getElementById('visitors').innerHTML = '';
     });
 }
 
