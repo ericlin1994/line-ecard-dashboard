@@ -1353,6 +1353,7 @@ document.addEventListener('click', function (e){
   if (!t) return;
   if (t.hasAttribute('data-tab') || t.hasAttribute('data-goto')){
     TAB = t.getAttribute('data-tab') || t.getAttribute('data-goto');
+    if (t.hasAttribute('data-goto')) CRM_F = 'todo';   // 訪客頁「今天可以聯絡」直達列 → 客戶頁的「待跟進」
     applyView(); window.scrollTo(0, 0); return;
   }
   if (t.hasAttribute('data-cf')){ CRM_F = t.getAttribute('data-cf'); applyView(); return; }
