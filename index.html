@@ -173,6 +173,7 @@
   .crow .rt{max-width:42%;white-space:normal}
   .crow .tx .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .due{color:#B3261E;font-weight:600}
+  .src-ai{font-size:10.5px;font-weight:400;color:#8a8a8a;margin-left:6px;vertical-align:1px;pointer-events:none}
   .badge-w{display:inline-block;font-size:10.5px;font-weight:700;color:#8A5A1A;background:#FDEBD3;
     border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:1px}
   #scModal{position:fixed;inset:0;background:rgba(30,40,56,.55);z-index:50;display:none;
@@ -771,12 +772,12 @@ function scErrView(code){
 }
 function scBlank(){
   return { cid: '', vals: {name:'', company:'', title:'', phone:'', mobile:'', email:'', address:'', website:''},
-           tags: [], note: '', follow: '', keep: false, engine: '', img: '', sizes: null, stage: 'form', src: 'manual' };
+           tags: [], note: '', follow: '', keep: false, engine: '', sources: {}, img: '', sizes: null, stage: 'form', src: 'manual' };
 }
 function scForm(){
   const s = SC, ed = !!s.cid;
   const fields = SC_FIELDS.map(([k, lb]) => `
-    <label class="f">${lb}${k === 'name' && s.src === 'ocr' ? '<span class="badge-w">請核對</span>' : ''}
+    <label class="f">${lb}${k === 'name' && s.src === 'ocr' ? '<span class="badge-w">請核對</span>' : ''}${s.src === 'ocr' && s.sources && s.sources[k] === 'ai' ? '<span class="src-ai">AI 擷取</span>' : ''}
       <input type="${SC_INPUT_TYPE[k] || 'text'}" data-f="${k}" value="${esc(s.vals[k])}" autocomplete="off"></label>`).join('');
   const tagList = L3_TAGS.concat(s.tags.filter(t => L3_TAGS.indexOf(t) < 0));
   const chips = tagList.map(t =>
@@ -910,6 +911,7 @@ async function scRun(file){
     if (SC !== mine) return;                     // 使用者已取消
     if (!r || !r.ok){ scErrView((r && r.error) || 'ocr_failed'); return; }
     mine.engine = r.engine || '';
+    mine.sources = (r.field_sources && typeof r.field_sources === 'object') ? r.field_sources : {};
     SC_FIELDS.forEach(([k]) => { mine.vals[k] = String((r.fields && r.fields[k]) || ''); });   // 不猜、不補
     if (r.quota && L3.ocr_quota) L3.ocr_quota = Object.assign({}, L3.ocr_quota, r.quota);
     renderScan();
