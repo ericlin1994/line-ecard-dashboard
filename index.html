@@ -142,6 +142,13 @@
   .tx .t{font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px;min-width:0}
   .tx .t .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tx .s{font-size:13px;color:var(--ink-3);margin-top:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 訪客列的「做了什麼」：完整顯示、自動換行（不再被截成 …）；右側時間與次數對齊名字那一行 */
+  .tx .s.acts{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.45;margin-top:1px}
+  /* 預設收成 2 行；放不下才會出現「展開」，點一下看全部、再點收合 */
+  .tx .s.acts.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .actx{display:inline-block;border:0;background:none;padding:6px 0 4px;margin:0;min-height:32px;font:600 12.5px/1.2 inherit;font-family:inherit;color:var(--copper-ink);cursor:pointer}
+  .row.multi{align-items:flex-start}
+  .row.multi .rt{padding-top:2px}
   .rt{text-align:right;flex:0 0 auto;font-size:12.5px;color:var(--ink-3);white-space:nowrap}
   .rt b{display:block;font-size:14px;color:var(--ink);font-weight:600;margin-top:0}
   .rt .due,.due{color:var(--bad)}
@@ -274,6 +281,11 @@
       <div class="callout" id="alertWrap" style="display:none"><p id="alertBig"></p><small id="alertSm"></small></div>
       <div class="seg sm" id="visTabs" role="tablist" style="margin:0 0 10px" hidden></div>
       <div class="card" id="visitors"></div>
+    </div>
+    <div class="sec" id="shrSec" hidden>
+      <div class="sec-h"><h2>誰轉發了你的名片</h2><span class="aside" id="shrAside"></span></div>
+      <div class="card" id="shr"></div>
+      <p class="note" id="shrNote"></p>
     </div>
     <div class="sec" id="clkSec">
       <div class="sec-h"><h2>他們看了什麼</h2><span class="aside">累計次數</span></div>
@@ -468,13 +480,14 @@ function render(d){
   renderL3(d);          // 先設好 L3，下面各區才知道要不要顯示
   renderFaces();
   renderWho();
+  renderShares();
   renderClicks();
   renderRecent();
   const V = window._vis;
   const empty = !V.vl.length && !V.anonCount && !V.clickKeys;
   document.getElementById('emptyBox').hidden = !empty;
   if (empty){
-    ['whoSec', 'clkSec', 'recSec'].forEach(id => { document.getElementById(id).hidden = true; });
+    ['whoSec', 'shrSec', 'clkSec', 'recSec'].forEach(id => { document.getElementById(id).hidden = true; });
   }
 }
 
@@ -513,11 +526,11 @@ function l3Row(v, open){
   const st = l3State(v.key), status = (st.status === 'contacted') ? 'contacted' : 'new';
   const tags = (st.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
   let html = `
-    <div class="row tap vis l3row" data-key="${esc(v.key)}" role="button" aria-expanded="${open ? 'true' : 'false'}">
+    <div class="row tap vis l3row multi" data-key="${esc(v.key)}" role="button" aria-expanded="${open ? 'true' : 'false'}">
       ${l3Av(v)}
       <div class="tx">
         <div class="t"><span class="nm">${esc(v.name)}</span><span class="pill ${status === 'contacted' ? 'done' : 'new'}">${status === 'contacted' ? '已聯絡' : '未聯絡'}</span></div>
-        <div class="s">${esc(l3Did(v) || '點過名片')}${st.note ? '・' + esc(st.note) : ''}</div>
+        <div class="s acts clamp" data-ak="${esc(v.key || v.name)}">${esc(l3Did(v) || '點過名片')}${st.note ? '・' + esc(st.note) : ''}</div>
         ${tags ? `<div class="tags">${tags}</div>` : ''}
       </div>
       <div class="rt">${ago(v.last_ts)}<b class="num">看了 ${v.count || 1} 次</b></div>
@@ -664,6 +677,7 @@ function applyView(){
   document.getElementById('crmLead').textContent =
     CRM_F === 'todo' ? '回訪多、還沒聯絡的排前面。點一下可加標籤、備註。'
     : CRM_F === 'all' ? '所有來過、有 LINE 名字的人。' : '掃描或手動建檔的客戶，可搜尋姓名、公司、電話。';
+  fitActs();     // 頁籤／篩選切換後，剛顯示出來的列才量得到高度
 }
 
 /* ── 訪客頁（共用）：標頭頭像、先聯絡誰、他們看了什麼、最近動態 ── */
@@ -693,11 +707,37 @@ function renderFaces(){
 }
 
 function visitorRow(v){
-  return `<div class="row">${l3Av(v)}
+  return `<div class="row multi">${l3Av(v)}
     <div class="tx"><div class="t"><span class="nm">${esc(v.name)}</span>${(v.count || 0) >= 2 ? '<span class="rv">回訪</span>' : ''}</div>
-      <div class="s">${esc(l3Did(v) || '點了名片')}</div></div>
+      <div class="s acts clamp" data-ak="${esc(v.key || v.name)}">${esc(l3Did(v) || '點了名片')}</div></div>
     <div class="rt">${ago(v.last_ts)}<b class="num">看了 ${v.count || 1} 次</b></div></div>`;
 }
+/* 訪客列「做了什麼」：預設 2 行；放不下才出現「展開／收合」小按鈕（動作少的列不會有）。
+   展開狀態記在記憶體（以訪客代碼為鍵），重新繪製清單後仍保持。 */
+const ACTS_OPEN = {};
+function fitActs(){
+  document.querySelectorAll('.tx .s.acts').forEach(el => {
+    if (!el.offsetParent) return;                 // 被隱藏的頁籤不量；切過去時 applyView 會再量一次
+    const tx = el.parentNode, key = el.getAttribute('data-ak') || '';
+    const old = tx.querySelector(':scope > .actx'); if (old) old.remove();
+    el.classList.remove('open'); el.classList.add('clamp');
+    if (!(el.scrollHeight > el.clientHeight + 1)){ el.classList.remove('clamp'); return; }   // 2 行放得下：不出按鈕
+    const open = !!ACTS_OPEN[key];
+    if (open){ el.classList.remove('clamp'); el.classList.add('open'); }
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'actx'; b.setAttribute('data-actx', key);
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    b.textContent = open ? '收合 ▴' : '展開 ▾';
+    el.insertAdjacentElement('afterend', b);
+  });
+}
+document.addEventListener('click', function (e){
+  const b = e.target.closest('[data-actx]'); if (!b) return;
+  const k = b.getAttribute('data-actx'); ACTS_OPEN[k] = !ACTS_OPEN[k]; fitActs();
+});
+let _fitT = null;
+window.addEventListener('resize', () => { clearTimeout(_fitT); _fitT = setTimeout(fitActs, 150); });
+
 function renderWho(){
   const V = window._vis, sec = document.getElementById('whoSec');
   if (!V || L3){ sec.hidden = true; return; }        // L3：訪客名單移到「客戶」分頁
@@ -720,6 +760,40 @@ function renderWho(){
     ? `<button role="tab" aria-selected="${useBack}" data-vis="back">回訪 ${back.length}</button>` +
       `<button role="tab" aria-selected="${!useBack}" data-vis="all">全部 ${V.vl.length + (V.anonCount ? 1 : 0)}</button>` : '';
   document.getElementById('visitors').innerHTML = list.map(visitorRow).join('') + (useBack ? '' : anonRowHtml());
+  fitActs();
+}
+/* 誰轉發了你的名片：從現有訪客名單挑出「有轉發動作」的人（名字、頭像、轉發次數）。
+   沒有名字的轉發（沒登入 LINE 等）只能算次數，另列一行說明。名片主人自己的轉發本來就不計。
+   注意：右側時間是「對方最近一次在名片上的活動」，不一定是轉發那一刻（後端沒有分開記每個動作的時間）。 */
+let SHR_ALL = false;
+function renderShares(){
+  const V = window._vis, sec = document.getElementById('shrSec');
+  if (!V){ sec.hidden = true; return; }
+  const total = (window._clicks && window._clicks.share) || 0;
+  const list = V.vl.filter(v => ((v.targets || {}).share || 0) > 0)
+    .sort((a, b) => (b.targets.share - a.targets.share) || ((b.last_ts || 0) - (a.last_ts || 0)));
+  const named = list.reduce((s, v) => s + v.targets.share, 0);
+  const unnamed = Math.max(0, total - named);
+  const box = document.getElementById('shr'), CAP = 5;
+  sec.hidden = false;
+  document.getElementById('shrAside').textContent = total ? '共 ' + total + ' 次' : '';
+  if (!total && !list.length){
+    box.innerHTML = '<div class="state" style="box-shadow:none"><p class="t">還沒有人轉發你的名片</p>' +
+      '<p class="s">有人把你的名片傳給朋友或群組，這裡會列出是誰。</p></div>';
+    document.getElementById('shrNote').textContent = '';
+    return;
+  }
+  const shown = SHR_ALL ? list : list.slice(0, CAP);
+  box.innerHTML = shown.map(v => `<div class="row">${l3Av(v)}
+      <div class="tx"><div class="t"><span class="nm">${esc(v.name)}</span></div></div>
+      <div class="rt">${ago(v.last_ts)}<b class="num">轉發 ${v.targets.share} 次</b></div></div>`).join('') +
+    (list.length > CAP ? `<div class="row more" data-shr role="button">${SHR_ALL ? '收合 ▴' : '看全部 ' + list.length + ' 位 ▾'}</div>` : '') +
+    (unnamed ? `<div class="row"><div class="av" style="background:#8F99A8">?</div>
+      <div class="tx"><div class="t"><span class="nm">沒留名字的人</span></div>
+        <div class="s">沒登入 LINE 或讀不到名稱</div></div>
+      <div class="rt"><b class="num">轉發 ${unnamed} 次</b></div></div>` : '');
+  document.getElementById('shrNote').textContent =
+    '右側時間是對方最近一次在名片上的活動。你自己轉發的不會算進來。';
 }
 function renderClicks(){
   const clicks = window._clicks || {}, sec = document.getElementById('clkSec');
@@ -1238,6 +1312,7 @@ document.addEventListener('click', function (e){
     }
     return;
   }
+  if (e.target.closest('[data-actx]')) return;     // 「展開／收合」只管展開，不要連帶打開客戶詳情
   const row = e.target.closest('#l3 .l3row');
   if (row){
     const key = row.getAttribute('data-key');
@@ -1339,7 +1414,7 @@ function load(){
     .catch(e => {
       hideLoading();
       document.getElementById('wksub').textContent = '';
-      ['clkSec','recSec','whoSec','gotoBox'].forEach(id => { document.getElementById(id).hidden = true; });
+      ['clkSec','recSec','whoSec','shrSec','gotoBox'].forEach(id => { document.getElementById(id).hidden = true; });
       document.getElementById('emptyBox').hidden = false;
       document.getElementById('emptyBox').innerHTML = '<div class="state"><p class="t">現在讀不到資料</p>' +
         '<p class="s">可能是網路不穩。你的資料沒有遺失，重新整理再試一次。</p>' +
@@ -1350,7 +1425,7 @@ function load(){
 
 /* v3：分頁、篩選、展開全部（只切顯示，不動資料） */
 document.addEventListener('click', function (e){
-  const t = e.target.closest('[data-tab],[data-goto],[data-cf],[data-vis],[data-clk]');
+  const t = e.target.closest('[data-tab],[data-goto],[data-cf],[data-vis],[data-clk],[data-shr]');
   if (!t) return;
   if (t.hasAttribute('data-tab') || t.hasAttribute('data-goto')){
     TAB = t.getAttribute('data-tab') || t.getAttribute('data-goto');
@@ -1360,6 +1435,7 @@ document.addEventListener('click', function (e){
   if (t.hasAttribute('data-cf')){ CRM_F = t.getAttribute('data-cf'); applyView(); return; }
   if (t.hasAttribute('data-vis')){ VIS_F = t.getAttribute('data-vis'); renderWho(); return; }
   if (t.hasAttribute('data-clk')){ CLK_ALL = !CLK_ALL; renderClicks(); return; }
+  if (t.hasAttribute('data-shr')){ SHR_ALL = !SHR_ALL; renderShares(); return; }
 });
 
 if (UID) load();
