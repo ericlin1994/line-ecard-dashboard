@@ -363,7 +363,16 @@ const NAMES = { ig:'看了你的作品', line:'加你的 LINE', map:'按了導�
                 web:'看了你的官方網站', market:'查了房價行情', booking:'線上預約',
                 ztest:'預約了健康檢測', why:'看了為何選 Zinzino', shop:'看了如何訂閱', quality:'看了品質證明',
                 main:'看了品牌介紹', omega3:'看了 Omega-3', philosophy:'看了產品哲學', omega:'看了 Omega 補充品',
-                opportunity:'看了分享機會', concepts:'看了產品概念' };
+                opportunity:'看了分享機會', concepts:'看了產品概念',
+                form:'打開了 BNI 表單', services:'看了你的服務介紹', projects:'看了你的建案專區', price:'看了你的價目表',
+                tiktok:'看了你的施工影片（TikTok）', official:'看了你的官方網站', about:'看了關於你的介紹', linkedin:'看了你的 LinkedIn',
+                // 以下三個意思待客戶確認，先用按鈕字面（暫定）：
+                svc_check:'點了「健康檢測」', svc_product:'點了「產品」', visit:'點了「參觀」' };
+/* 沒登記中文名稱的動作代碼，一律顯示這句——客戶不會看到英文代碼（新增按鈕卻忘了補名稱時也一樣）。 */
+const OTHER_ACT = '點了名片上的其他按鈕';
+function actName(k){ return NAMES[k] || OTHER_ACT; }
+/* 一組動作代碼 → 中文說法清單；相同說法只留一個（多個未登記代碼不會重複顯示同一句） */
+function actList(keys){ const seen = {}, out = []; keys.forEach(k => { const n = actName(k); if (!seen[n]){ seen[n] = 1; out.push(n); } }); return out; }
 const ICONS = { ig:'📷', line:'💬', map:'📍', fb:'👍', tel:'📞', page:'📇', share:'🔁',
                 service:'🧰', svc_lecture:'🎤', svc_engineer:'🛠️', svc_loan:'🧮', svc_biz:'🏢',
                 web:'🌐', market:'🏠', booking:'📅',
@@ -471,7 +480,7 @@ function render(d){
   const anonLast = anon.reduce((s, v) => Math.max(s, v.last_ts || 0), 0);
   const anonT = {};
   anon.forEach(v => Object.keys(v.targets || {}).forEach(k => { anonT[k] = (anonT[k] || 0) + v.targets[k]; }));
-  const anonDid = Object.keys(anonT).sort((a,b) => anonT[b] - anonT[a]).map(k => NAMES[k] || k).join('、');
+  const anonDid = actList(Object.keys(anonT).sort((a,b) => anonT[b] - anonT[a])).join('、');
   window._clicks = clicks;
   window._vis = { vl: vl, anonCount: anonCount, anonDevs: anonDevs, anonLast: anonLast, anonDid: anonDid,
     returners: d.returners || 0, top: d.top_returner || 0, week: d.week_visitors || 0,
@@ -518,7 +527,7 @@ function l3Auto(v){
 }
 function l3Did(v){
   const t = Object.assign({}, v.targets || {}); delete t.view;
-  return Object.keys(t).sort((a, b) => t[b] - t[a]).map(k => NAMES[k] || k).join('、');
+  return actList(Object.keys(t).sort((a, b) => t[b] - t[a])).join('、');
 }
 function l3State(key){ return (L3 && L3.crm && L3.crm[key]) || {}; }
 
@@ -797,15 +806,19 @@ function renderShares(){
 }
 function renderClicks(){
   const clicks = window._clicks || {}, sec = document.getElementById('clkSec');
-  const keys = Object.keys(clicks).filter(k => k !== 'view').sort((a, b) => clicks[b] - clicks[a]);
-  sec.hidden = !keys.length;
-  if (!keys.length) return;
-  const max = clicks[keys[0]] || 1, CAP = 5;
-  const shown = CLK_ALL ? keys : keys.slice(0, CAP);
-  document.getElementById('clicks').innerHTML = shown.map(k => `
-    <div class="bar-row">${icon(k)}<span class="lb">${esc(NAMES[k] || k)}</span><span class="v num">${clicks[k]}</span>
-      <div class="track"><div class="fill" style="width:${Math.max(3, Math.round(clicks[k] / max * 100))}%"></div></div></div>`).join('') +
-    (keys.length > CAP ? `<div class="row more" data-clk role="button">${CLK_ALL ? '收合 ▴' : '看全部 ' + keys.length + ' 項 ▾'}</div>` : '');
+  const raw = Object.keys(clicks).filter(k => k !== 'view').sort((a, b) => clicks[b] - clicks[a]);
+  // 說法相同的合併成一列（次數相加；圖示取次數最多的那個代碼）
+  const byLabel = {}, rows = [];
+  raw.forEach(k => { const n = actName(k); if (byLabel[n]) byLabel[n].n += clicks[k]; else { byLabel[n] = { k: k, label: n, n: clicks[k] }; rows.push(byLabel[n]); } });
+  rows.sort((a, b) => b.n - a.n);
+  sec.hidden = !rows.length;
+  if (!rows.length) return;
+  const max = rows[0].n || 1, CAP = 5;
+  const shown = CLK_ALL ? rows : rows.slice(0, CAP);
+  document.getElementById('clicks').innerHTML = shown.map(r => `
+    <div class="bar-row">${icon(r.k)}<span class="lb">${esc(r.label)}</span><span class="v num">${r.n}</span>
+      <div class="track"><div class="fill" style="width:${Math.max(3, Math.round(r.n / max * 100))}%"></div></div></div>`).join('') +
+    (rows.length > CAP ? `<div class="row more" data-clk role="button">${CLK_ALL ? '收合 ▴' : '看全部 ' + rows.length + ' 項 ▾'}</div>` : '');
 }
 function renderRecent(){
   const V = window._vis, sec = document.getElementById('recSec');
@@ -813,7 +826,7 @@ function renderRecent(){
   sec.hidden = !rec.length;
   if (!rec.length) return;
   document.getElementById('recent').innerHTML = rec.map(e => `<div class="ev"><i></i>
-    <span class="w">有人${esc(NAMES[e.target] || e.target || '點了名片')}</span><span class="when">${ago(e.ts)}</span></div>`).join('');
+    <span class="w">有人${esc(e.target ? actName(e.target) : '點了名片')}</span><span class="when">${ago(e.ts)}</span></div>`).join('');
 }
 
 /* ═══ L3：掃描名片建檔（OCR）／名片客戶 ═══════════════════════════════
